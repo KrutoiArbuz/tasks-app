@@ -1,17 +1,17 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './guards/auth.guard';
+import { authGuard } from './modules/auth/guards/auth/auth.guard';
 
 export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () =>
-      import('./pages/auth/auth-page.component').then((m) => m.AuthPageComponent),
+      import('./modules/auth/pages/auth/auth-page.component').then((m) => m.AuthPageComponent),
     data: { mode: 'login' },
   },
   {
     path: 'register',
     loadComponent: () =>
-      import('./pages/auth/auth-page.component').then((m) => m.AuthPageComponent),
+      import('./modules/auth/pages/auth/auth-page.component').then((m) => m.AuthPageComponent),
     data: { mode: 'register' },
   },
   {
@@ -21,12 +21,14 @@ export const routes: Routes = [
       {
         path: 'lists',
         loadComponent: () =>
-          import('./pages/lists/tasks-list-page.component').then((m) => m.TasksListPageComponent),
+          import('./modules/lists/pages/lists/tasks-list-page.component').then(
+            (m) => m.TasksListPageComponent,
+          ),
         children: [
           {
             path: ':listId',
             loadComponent: () =>
-              import('./pages/lists/tasks-list-detail/tasks-list-detail-page.component').then(
+              import('./modules/lists/pages/lists/tasks-list-detail/tasks-list-detail-page.component').then(
                 (m) => m.TasksListDetailPageComponent,
               ),
           },
@@ -35,19 +37,23 @@ export const routes: Routes = [
       {
         path: 'tasks/:taskId',
         loadComponent: () =>
-          import('./pages/tasks/task-detail-page.component').then((m) => m.TaskDetailPageComponent),
+          import('./modules/tasks/pages/tasks/task-detail-page.component').then(
+            (m) => m.TaskDetailPageComponent,
+          ),
       },
       {
         path: 'shared',
         loadComponent: () =>
-          import('./pages/shared/shared-tasks-page.component').then(
+          import('./modules/tasks/pages/shared/shared-tasks-page.component').then(
             (m) => m.SharedTasksPageComponent,
           ),
       },
       {
         path: 'settings',
         loadComponent: () =>
-          import('./pages/settings/settings-page.component').then((m) => m.SettingsPageComponent),
+          import('./modules/settings/pages/settings/settings-page.component').then(
+            (m) => m.SettingsPageComponent,
+          ),
       },
       { path: '', redirectTo: 'lists', pathMatch: 'full' },
     ],

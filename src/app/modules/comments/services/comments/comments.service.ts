@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Comment } from '../../models';
+import { Comment } from '../../models/comment.model';
 
 @Injectable({ providedIn: 'root' })
 export class CommentsService {

@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { Task } from '../../models';
+import { Task } from '../../../tasks/models/task.model';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {

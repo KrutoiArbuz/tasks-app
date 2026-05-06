@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { Observable } from 'rxjs';
-import { List } from '../../models';
+import { List } from '../../models/list.model';
 
 @Injectable({ providedIn: 'root' })
 export class ListsService {

@@ -1,6 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Task } from '../../models';
+import { Task } from '../../models/task.model';
 
 @Injectable({ providedIn: 'root' })
 export class TasksService {

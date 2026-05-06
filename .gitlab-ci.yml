@@ -7,7 +7,13 @@ stages:
 default:
   image: node:20
 
+.mr-rules:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
 install:
+  extends: .mr-rules
   stage: install
   script:
     - npm ci
@@ -15,11 +21,9 @@ install:
     paths:
       - node_modules/
     expire_in: 1 hour
-  rules:
-    - if: $CI_COMMIT_BRANCH == "develop"
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 build:
+  extends: .mr-rules
   stage: build
   script:
     - npm run build -- --configuration=production
@@ -27,26 +31,19 @@ build:
     paths:
       - dist/
     expire_in: 1 hour
-  rules:
-    - if: $CI_COMMIT_BRANCH == "develop"
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 lint:
+  extends: .mr-rules
   stage: quality
   script:
     - npx eslint src/
     - npx prettier --check .
-  rules:
-    - if: $CI_COMMIT_BRANCH == "develop"
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 test:
+  extends: .mr-rules
   stage: quality
   script:
     - npx jest --ci --coverage
-  rules:
-    - if: $CI_COMMIT_BRANCH == "develop"
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 deploy:
   stage: deploy

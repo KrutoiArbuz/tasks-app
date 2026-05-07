@@ -1,0 +1,15 @@
+name = "tasks-app-workers"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+FIREBASE_PROJECT_ID = "tasks-app-39bb2"
+ALLOWED_ORIGIN = "http://localhost:4200"
+
+[env.production.vars]
+FIREBASE_PROJECT_ID = "tasks-app-39bb2"
+ALLOWED_ORIGIN = "https://tasks-app-39bb2.web.app"
+
+[triggers]
+crons = ["0 * * * *"]

@@ -1,0 +1,54 @@
+stages:
+  - install
+  - build
+  - quality
+  - deploy
+
+default:
+  image: node:20
+
+.mr-rules:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+install:
+  extends: .mr-rules
+  stage: install
+  script:
+    - npm ci
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+build:
+  extends: .mr-rules
+  stage: build
+  script:
+    - npm run build -- --configuration=production
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 hour
+
+lint:
+  extends: .mr-rules
+  stage: quality
+  script:
+    - npx eslint src/
+    - npx prettier --check .
+
+test:
+  extends: .mr-rules
+  stage: quality
+  script:
+    - npx jest --ci --coverage
+
+deploy:
+  stage: deploy
+  script:
+    - npm install -g firebase-tools
+    - firebase deploy --token "$FIREBASE_TOKEN" --only hosting
+  rules:
+    - if: $CI_COMMIT_BRANCH == "develop"

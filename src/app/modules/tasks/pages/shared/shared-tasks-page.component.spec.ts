@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SharedTasksPageComponent } from './shared-tasks-page.component';
+import { Auth } from '@angular/fire/auth';
 
 describe('SharedTasksPageComponent', () => {
   let component: SharedTasksPageComponent;
@@ -9,6 +10,7 @@ describe('SharedTasksPageComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SharedTasksPageComponent],
+      providers: [{ provide: Auth, useValue: {} }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SharedTasksPageComponent);

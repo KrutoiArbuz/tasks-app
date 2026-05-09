@@ -13,6 +13,7 @@ describe('TaskCardComponent', () => {
 
     fixture = TestBed.createComponent(TaskCardComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('task', { id: '1', title: 'Test Task' });
     fixture.detectChanges();
   });
 

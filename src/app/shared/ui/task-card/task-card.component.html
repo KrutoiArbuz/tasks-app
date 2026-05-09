@@ -1,1 +1,24 @@
-<p>task-card works!</p>
+<div
+  tabindex="0"
+  role="button"
+  [class.completed]="task().completed"
+  (click)="taskClick.emit()"
+  (keydown.enter)="taskClick.emit()"
+  (keydown.space)="$event.preventDefault(); taskClick.emit()"
+>
+  <input
+    type="checkbox"
+    [checked]="task().completed"
+    (change)="$event.stopPropagation(); taskComplete.emit()"
+    (click)="$event.stopPropagation()"
+  />
+  <span>{{ task().title }}</span>
+
+  @if (task().commentsCount > 0) {
+    <span>Комментарии: {{ task().commentsCount }}</span>
+  }
+
+  <app-deadline-badge [deadline]="task().deadline" />
+
+  <button type="button" (click)="$event.stopPropagation(); taskDelete.emit()">Удалить</button>
+</div>

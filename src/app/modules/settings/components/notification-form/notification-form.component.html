@@ -1,1 +1,22 @@
-<p>notification-form works!</p>
+<form [formGroup]="form" (ngSubmit)="save()">
+  <h2>Внешний вид</h2>
+  <label>
+    <input type="checkbox" formControlName="darkMode" />
+    Тёмная тема
+  </label>
+
+  <h2>Уведомления о дедлайнах</h2>
+  <label>
+    <input type="checkbox" formControlName="deadlineNotifications" />
+    Включить напоминания
+  </label>
+  <label>
+    За сколько часов:
+    <input formControlName="hoursBeforeDeadline" type="number" min="1" max="72" />
+  </label>
+
+  @if (saved()) {
+    <p>Сохранено</p>
+  }
+  <button type="submit">Сохранить</button>
+</form>

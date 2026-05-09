@@ -1,1 +1,14 @@
-<p>header works!</p>
+<header>
+  <button type="button" (click)="toggleSidebar()" aria-label="Открыть/закрыть меню">Меню</button>
+  <span>{{ user()?.displayName || user()?.email }}</span>
+  <button
+    type="button"
+    (click)="toggleTheme()"
+    [attr.aria-label]="
+      theme() === 'dark' ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'
+    "
+  >
+    {{ theme() === 'dark' ? 'Светлая' : 'Тёмная' }}
+  </button>
+  <button type="button" (click)="signOut()">Выйти</button>
+</header>

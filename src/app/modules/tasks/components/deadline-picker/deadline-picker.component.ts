@@ -1,9 +1,46 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, signal } from '@angular/core';
+import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { toDatetimeLocal } from '../../../../shared/utils/date';
 
 @Component({
   selector: 'app-deadline-picker',
-  imports: [],
+  imports: [FormsModule],
   templateUrl: './deadline-picker.component.html',
   styleUrl: './deadline-picker.component.scss',
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => DeadlinePickerComponent),
+      multi: true,
+    },
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DeadlinePickerComponent {}
+export class DeadlinePickerComponent implements ControlValueAccessor {
+  protected readonly value = signal<string>('');
+  protected readonly disabled = signal(false);
+
+  onChange: (value: Date | null) => void = () => undefined;
+  onTouched: () => void = () => undefined;
+
+  writeValue(value: Date | null): void {
+    this.value.set(toDatetimeLocal(value));
+  }
+
+  protected handleChange(raw: string): void {
+    this.value.set(raw);
+    this.onChange(raw ? new Date(raw) : null);
+  }
+
+  registerOnChange(fn: (value: Date | null) => void): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this.disabled.set(isDisabled);
+  }
+}

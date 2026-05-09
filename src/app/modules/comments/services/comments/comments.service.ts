@@ -1,18 +1,19 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { Auth } from '@angular/fire/auth';
 import { Comment } from '../../models/comment.model';
 import { MOCK_COMMENTS } from '../../../../mocks/mock-data';
 import { Timestamp } from 'firebase/firestore';
+import { AuthService } from '../../../auth/services/auth/auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class CommentsService {
-  private auth = inject(Auth);
+  private readonly auth = inject(AuthService);
 
-  private comments = signal<Comment[]>([...MOCK_COMMENTS]);
+  private readonly comments = signal<Comment[]>([...MOCK_COMMENTS]);
 
   async addComment(taskId: string, text: string): Promise<Comment> {
-    const uid = this.auth.currentUser?.uid ?? 'mock-user-123';
+    const uid = this.auth.currentUser()?.uid;
+    if (!uid) throw new Error('Not authenticated');
 
     const newComment: Comment = {
       id: `comment-${Date.now()}`,

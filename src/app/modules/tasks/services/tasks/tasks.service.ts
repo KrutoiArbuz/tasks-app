@@ -2,7 +2,7 @@ import { Injectable, computed, signal } from '@angular/core';
 //import { inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 //import { Auth } from '@angular/fire/auth';
-import { Task } from '../../models/task.model';
+import { Task, TaskCreateInput } from '../../models/task.model';
 //import { environment } from '../../../../../environments/environment';
 import { MOCK_TASKS } from '../../../../mocks/mock-data';
 import { Timestamp } from 'firebase/firestore';
@@ -29,10 +29,13 @@ export class TasksService {
     return task;
   }
 
-  async createTask(data: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>): Promise<Task> {
+  async createTask(data: TaskCreateInput): Promise<Task> {
     const newTask: Task = {
       ...data,
       id: `task-${Date.now()}`,
+      completed: false,
+      sharedWith: [],
+      commentsCount: 0,
       createdAt: Timestamp.now(),
       updatedAt: Timestamp.now(),
     };

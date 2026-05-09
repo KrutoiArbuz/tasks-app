@@ -1,1 +1,5 @@
-<p>user-avatar works!</p>
+@if (photoURL()) {
+  <img [src]="photoURL()" [alt]="displayName()" />
+} @else {
+  <div [title]="displayName()">{{ initials() }}</div>
+}

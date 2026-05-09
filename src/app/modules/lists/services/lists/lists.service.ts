@@ -2,7 +2,7 @@ import { Injectable, signal } from '@angular/core';
 //import { inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 //import { Auth } from '@angular/fire/auth';
-import { List } from '../../models/list.model';
+import { List, ListCreateInput } from '../../models/list.model';
 //import { environment } from '../../../../../environments/environment';
 import { MOCK_LISTS } from '../../../../mocks/mock-data';
 import { Timestamp } from 'firebase/firestore';
@@ -13,8 +13,13 @@ export class ListsService {
 
   readonly lists = signal<List[]>([...MOCK_LISTS]);
 
-  async createList(data: Omit<List, 'id' | 'createdAt'>): Promise<List> {
-    const newList: List = { ...data, id: `list-${Date.now()}`, createdAt: Timestamp.now() };
+  async createList(data: ListCreateInput): Promise<List> {
+    const newList: List = {
+      ...data,
+      id: `list-${Date.now()}`,
+      sharedWith: [],
+      createdAt: Timestamp.now(),
+    };
     this.lists.update((lists) => [newList, ...lists]);
     return newList;
   }

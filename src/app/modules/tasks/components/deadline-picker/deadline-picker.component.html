@@ -1,1 +1,7 @@
-<p>deadline-picker works!</p>
+<input
+  type="datetime-local"
+  [ngModel]="value()"
+  (ngModelChange)="handleChange($event)"
+  (blur)="onTouched()"
+  [disabled]="disabled()"
+/>

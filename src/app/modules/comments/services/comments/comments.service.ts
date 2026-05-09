@@ -1,5 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { toObservable } from '@angular/core/rxjs-interop';
+import { map, Observable } from 'rxjs';
 import { Comment } from '../../models/comment.model';
 import { MOCK_COMMENTS } from '../../../../mocks/mock-data';
 import { Timestamp } from 'firebase/firestore';
@@ -10,6 +11,7 @@ export class CommentsService {
   private readonly auth = inject(AuthService);
 
   private readonly comments = signal<Comment[]>([...MOCK_COMMENTS]);
+  private readonly comments$ = toObservable(this.comments);
 
   async addComment(taskId: string, text: string): Promise<Comment> {
     const uid = this.auth.currentUser()?.uid;
@@ -32,6 +34,6 @@ export class CommentsService {
   }
 
   subscribeToComments(taskId: string): Observable<Comment[]> {
-    return of(this.comments().filter((c) => c.taskId === taskId));
+    return this.comments$.pipe(map((list) => list.filter((c) => c.taskId === taskId)));
   }
 }

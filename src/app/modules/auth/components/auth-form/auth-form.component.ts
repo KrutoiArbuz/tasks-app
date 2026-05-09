@@ -31,7 +31,7 @@ export class AuthFormComponent {
     }),
   });
 
-  protected async submit(): Promise<void> {
+  async submit(): Promise<void> {
     if (this.form.invalid) return;
     const { email, password } = this.form.getRawValue();
     await this.runAuth(() =>
@@ -41,7 +41,7 @@ export class AuthFormComponent {
     );
   }
 
-  protected async signInWithGoogle(): Promise<void> {
+  async signInWithGoogle(): Promise<void> {
     await this.runAuth(() => this.auth.signInWithGoogle());
   }
 

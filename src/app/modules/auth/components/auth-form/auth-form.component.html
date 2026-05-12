@@ -1,6 +1,13 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
+  @if (mode() === 'register') {
+    <input formControlName="displayName" placeholder="Имя пользователя" />
+  }
+
   <input formControlName="email" type="email" placeholder="Email" />
   <input formControlName="password" type="password" placeholder="Пароль" />
+  @if (mode() === 'register') {
+    <input formControlName="repeatPassword" type="password" placeholder="Повторите пароль" />
+  }
 
   @if (error()) {
     <p>{{ error() }}</p>

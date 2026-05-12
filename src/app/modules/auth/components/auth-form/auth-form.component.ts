@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth/auth.service';
@@ -21,6 +29,8 @@ export class AuthFormComponent {
   readonly error = signal<string | null>(null);
 
   readonly form = new FormGroup({
+    displayName: new FormControl<string>('', { nonNullable: true }),
+
     email: new FormControl<string>('', {
       nonNullable: true,
       validators: [Validators.required, Validators.email],
@@ -29,15 +39,41 @@ export class AuthFormComponent {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(6)],
     }),
+    repeatPassword: new FormControl<string>('', {
+      nonNullable: true,
+    }),
   });
+
+  constructor() {
+    effect(() => {
+      const mode = this.mode();
+      const nameControl = this.form.controls.displayName;
+      const repeatPasswordControl = this.form.controls.repeatPassword;
+
+      if (mode === 'register') {
+        nameControl.setValidators([Validators.required]);
+        repeatPasswordControl.setValidators([Validators.required, Validators.minLength(6)]);
+      } else {
+        nameControl.clearValidators();
+        repeatPasswordControl.clearValidators();
+      }
+
+      nameControl.updateValueAndValidity();
+      repeatPasswordControl.updateValueAndValidity();
+    });
+  }
 
   async submit(): Promise<void> {
     if (this.form.invalid) return;
-    const { email, password } = this.form.getRawValue();
+    const { email, password, displayName, repeatPassword } = this.form.getRawValue();
+    if (this.mode() === 'register' && password !== repeatPassword) {
+      this.error.set('Пароли не совпадают');
+      return;
+    }
     await this.runAuth(() =>
       this.mode() === 'login'
         ? this.auth.signIn(email, password)
-        : this.auth.signUp(email, password),
+        : this.auth.signUp(email, password, displayName),
     );
   }
 

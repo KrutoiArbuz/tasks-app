@@ -15,7 +15,7 @@ describe('TasksListDetailPageComponent', () => {
       providers: [
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(new Map([['taskId', '123']])), data: of({ mode: 'login' }) },
+          useValue: { paramMap: of(new Map([['listId', '123']])), data: of({ mode: 'login' }) },
         },
         { provide: Auth, useValue: {} },
       ],
@@ -23,6 +23,7 @@ describe('TasksListDetailPageComponent', () => {
 
     fixture = TestBed.createComponent(TasksListDetailPageComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('listId', '123');
     fixture.detectChanges();
   });
 

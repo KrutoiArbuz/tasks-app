@@ -15,8 +15,6 @@ describe('CommentThreadComponent', () => {
 
     fixture = TestBed.createComponent(CommentThreadComponent);
     component = fixture.componentInstance;
-    fixture.componentRef.setInput('comments', []);
-
     fixture.componentRef.setInput('taskId', '123');
     fixture.detectChanges();
   });

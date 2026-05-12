@@ -55,17 +55,17 @@ describe('AuthFormComponent', () => {
     });
 
     it('should be invalid when email is malformed', () => {
-      component.form.setValue({ email: 'not-an-email', password: 'pass123' });
+      component.form.patchValue({ email: 'not-an-email', password: 'pass123' });
       expect(component.form.invalid).toBe(true);
     });
 
     it('should be invalid when password is shorter than 6 chars', () => {
-      component.form.setValue({ email: 'a@b.com', password: '123' });
+      component.form.patchValue({ email: 'a@b.com', password: '123' });
       expect(component.form.invalid).toBe(true);
     });
 
     it('should be valid with correct email and password', () => {
-      component.form.setValue({ email: 'a@b.com', password: 'pass123' });
+      component.form.patchValue({ email: 'a@b.com', password: 'pass123' });
       expect(component.form.valid).toBe(true);
     });
   });
@@ -83,7 +83,7 @@ describe('AuthFormComponent', () => {
         displayName: '',
         photoURL: '',
       });
-      component.form.setValue({ email: 'a@b.com', password: 'pass123' });
+      component.form.patchValue({ email: 'a@b.com', password: 'pass123' });
       await component.submit();
       expect(authMock.signIn).toHaveBeenCalledWith('a@b.com', 'pass123');
     });
@@ -96,21 +96,26 @@ describe('AuthFormComponent', () => {
         photoURL: '',
       });
       fixture.componentRef.setInput('mode', 'register');
-      component.form.setValue({ email: 'a@b.com', password: 'pass123' });
+      component.form.patchValue({
+        email: 'a@b.com',
+        password: 'pass123',
+        repeatPassword: 'pass123',
+        displayName: 'Mock User',
+      });
       await component.submit();
-      expect(authMock.signUp).toHaveBeenCalledWith('a@b.com', 'pass123');
+      expect(authMock.signUp).toHaveBeenCalledWith('a@b.com', 'pass123', 'Mock User');
     });
 
     it('should set error signal when signIn rejects', async () => {
       authMock.signIn.mockRejectedValue(new Error('wrong-password'));
-      component.form.setValue({ email: 'a@b.com', password: 'pass123' });
+      component.form.patchValue({ email: 'a@b.com', password: 'pass123' });
       await component.submit();
       expect(component.error()).toBe('wrong-password');
     });
 
     it('should reset loading to false after submit regardless of outcome', async () => {
       authMock.signIn.mockRejectedValue(new Error('fail'));
-      component.form.setValue({ email: 'a@b.com', password: 'pass123' });
+      component.form.patchValue({ email: 'a@b.com', password: 'pass123' });
       await component.submit();
       expect(component.loading()).toBe(false);
     });
@@ -118,7 +123,7 @@ describe('AuthFormComponent', () => {
     it('should not call signIn a second time while loading', async () => {
       let resolve!: () => void;
       authMock.signIn.mockReturnValue(new Promise<void>((r) => (resolve = r)));
-      component.form.setValue({ email: 'a@b.com', password: 'pass123' });
+      component.form.patchValue({ email: 'a@b.com', password: 'pass123' });
       const firstCall = component.submit();
       await component.submit();
       resolve();
@@ -134,7 +139,7 @@ describe('AuthFormComponent', () => {
         photoURL: '',
       });
       const emitSpy = jest.spyOn(component.success, 'emit');
-      component.form.setValue({ email: 'a@b.com', password: 'pass123' });
+      component.form.patchValue({ email: 'a@b.com', password: 'pass123' });
       await component.submit();
       expect(emitSpy).toHaveBeenCalledTimes(1);
     });

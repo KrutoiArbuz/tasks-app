@@ -11,13 +11,23 @@ export class UserAvatarComponent {
   readonly photoURL = input<string>('');
   readonly displayName = input<string>('');
 
-  readonly initials = computed(() =>
-    this.displayName()
+  readonly initials = computed(() => {
+    const rawName = this.displayName().trim();
+
+    if (!rawName) {
+      return '';
+    }
+
+    const words = this.displayName()
       .split(' ')
-      .filter((w) => w.length > 0)
+      .filter((w) => w.length > 0);
+
+    const initials = words
       .map((w) => w[0])
       .slice(0, 2)
       .join('')
-      .toUpperCase(),
-  );
+      .toUpperCase();
+
+    return initials;
+  });
 }

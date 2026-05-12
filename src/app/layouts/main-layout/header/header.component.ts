@@ -16,14 +16,24 @@ export class HeaderComponent {
   protected readonly ui = inject(UiService);
 
   protected readonly user = this.auth.currentUser;
-  protected readonly theme = this.ui.theme;
+  protected readonly userTheme = this.ui.userTheme;
 
   protected toggleSidebar(): void {
     this.ui.sidebarOpen.update((open) => !open);
   }
 
   protected toggleTheme(): void {
-    this.ui.theme.update((t) => (t === 'light' ? 'dark' : 'light'));
+    const current = this.ui.userTheme();
+    switch (current) {
+      case 'light':
+        this.ui.userTheme.set('dark');
+        break;
+      case 'dark':
+        this.ui.userTheme.set('system');
+        break;
+      default:
+        this.ui.userTheme.set('light');
+    }
   }
 
   protected async signOut(): Promise<void> {

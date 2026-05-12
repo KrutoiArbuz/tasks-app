@@ -1,14 +1,18 @@
 <header>
   <button type="button" (click)="toggleSidebar()" aria-label="Открыть/закрыть меню">Меню</button>
-  <span>{{ user()?.displayName || user()?.email }}</span>
-  <button
-    type="button"
-    (click)="toggleTheme()"
-    [attr.aria-label]="
-      theme() === 'dark' ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'
-    "
-  >
-    {{ theme() === 'dark' ? 'Светлая' : 'Тёмная' }}
+  <span>{{ user()?.displayName }}</span>
+  <button type="button" (click)="toggleTheme()" aria-label="Переключить тему оформления">
+    @switch (userTheme()) {
+      @case ('light') {
+        Светлая
+      }
+      @case ('dark') {
+        Тёмная
+      }
+      @default {
+        Системная
+      }
+    }
   </button>
   <button type="button" (click)="signOut()">Выйти</button>
 </header>

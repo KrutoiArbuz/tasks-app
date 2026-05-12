@@ -7,6 +7,7 @@ import {
   signInWithPopup,
   GoogleAuthProvider,
   signOut,
+  updateProfile,
 } from '@angular/fire/auth';
 import { User } from '../../models/user.model';
 import { mapUser } from '../../utils/mapper';
@@ -31,8 +32,9 @@ export class AuthService {
     return mapUser(user);
   }
 
-  async signUp(email: string, password: string): Promise<User> {
+  async signUp(email: string, password: string, displayName: string): Promise<User> {
     const { user } = await createUserWithEmailAndPassword(this.auth, email, password);
+    await updateProfile(user, { displayName });
     return mapUser(user);
   }
 

@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, forwardRef, signal } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { toDatetimeLocal } from '../../../../shared/utils/date';
 
 @Component({
   selector: 'app-deadline-picker',
@@ -24,12 +23,12 @@ export class DeadlinePickerComponent implements ControlValueAccessor {
   onTouched: () => void = () => undefined;
 
   writeValue(value: Date | null): void {
-    this.value.set(toDatetimeLocal(value));
+    this.value.set(value ? value.toISOString().slice(0, 16) : '');
   }
 
   protected handleChange(raw: string): void {
     this.value.set(raw);
-    this.onChange(raw ? new Date(raw) : null);
+    this.onChange(raw ? new Date(`${raw}Z`) : null);
   }
 
   registerOnChange(fn: (value: Date | null) => void): void {

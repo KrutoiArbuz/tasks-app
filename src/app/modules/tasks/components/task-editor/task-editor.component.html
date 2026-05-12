@@ -1,7 +1,7 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
   <input formControlName="title" placeholder="Название задачи" />
   <textarea formControlName="description" placeholder="Описание"></textarea>
-  <input formControlName="deadline" type="datetime-local" />
+  <app-deadline-picker formControlName="deadline"></app-deadline-picker>
 
   <button type="submit" [disabled]="form.invalid">Сохранить</button>
   <button type="button" (click)="editorCancel.emit()">Отмена</button>

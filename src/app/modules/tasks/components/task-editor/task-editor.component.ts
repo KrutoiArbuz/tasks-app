@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, effect, input, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Task, TaskFormValue } from '../../models/task.model';
-import { toDatetimeLocal } from '../../../../shared/utils/date';
+import { DeadlinePickerComponent } from '../deadline-picker/deadline-picker.component';
 
 @Component({
   selector: 'app-task-editor',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, DeadlinePickerComponent],
   templateUrl: './task-editor.component.html',
   styleUrl: './task-editor.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,7 +22,7 @@ export class TaskEditorComponent {
       validators: [Validators.required],
     }),
     description: new FormControl<string>('', { nonNullable: true }),
-    deadline: new FormControl<string | null>(null),
+    deadline: new FormControl<Date | null>(null),
   });
 
   constructor() {
@@ -31,15 +31,14 @@ export class TaskEditorComponent {
       this.form.patchValue({
         title: task?.title ?? '',
         description: task?.description ?? '',
-        deadline: toDatetimeLocal(task?.deadline?.toDate() ?? null),
+        deadline: task?.deadline ? task.deadline.toDate() : null,
       });
     });
   }
 
   protected submit(): void {
     if (this.form.invalid) return;
-    const { title, description, deadline } = this.form.getRawValue();
-    this.save.emit({ title, description, deadline: deadline ? new Date(deadline) : null });
+    this.save.emit(this.form.getRawValue());
     this.form.reset();
   }
 }

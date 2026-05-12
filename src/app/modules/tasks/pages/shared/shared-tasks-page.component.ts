@@ -1,9 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { of, switchMap } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { TasksService } from '../../services/tasks/tasks.service';
-import { AuthService } from '../../../auth/services/auth/auth.service';
 import { Task } from '../../models/task.model';
 import { TaskCardComponent } from '../../../../shared/ui/task-card/task-card.component';
 
@@ -15,18 +13,12 @@ import { TaskCardComponent } from '../../../../shared/ui/task-card/task-card.com
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SharedTasksPageComponent {
-  private readonly auth = inject(AuthService);
   private readonly tasksService = inject(TasksService);
   private readonly router = inject(Router);
 
-  protected readonly tasks = toSignal(
-    toObservable(this.auth.currentUser).pipe(
-      switchMap((user) =>
-        user ? this.tasksService.subscribeToSharedTasks(user.uid) : of(new Array<Task>()),
-      ),
-    ),
-    { initialValue: new Array<Task>() },
-  );
+  protected readonly tasks: Signal<Task[]> = toSignal(this.tasksService.sharedTasks$, {
+    initialValue: [],
+  });
 
   protected async toggleComplete(task: Task): Promise<void> {
     await this.tasksService.updateTask(task.id, { completed: !task.completed });

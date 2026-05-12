@@ -4,23 +4,7 @@ import { authGuard } from './modules/auth/guards/auth/auth.guard';
 export const routes: Routes = [
   {
     path: '',
-    loadComponent: () =>
-      import('./layouts/auth-layout/auth-layout.component').then((m) => m.AuthLayoutComponent),
-    children: [
-      { path: '', redirectTo: 'login', pathMatch: 'full' },
-      {
-        path: 'login',
-        loadComponent: () =>
-          import('./modules/auth/pages/auth/auth-page.component').then((m) => m.AuthPageComponent),
-        data: { mode: 'login' },
-      },
-      {
-        path: 'register',
-        loadComponent: () =>
-          import('./modules/auth/pages/auth/auth-page.component').then((m) => m.AuthPageComponent),
-        data: { mode: 'register' },
-      },
-    ],
+    loadChildren: () => import('./modules/auth/auth.routes').then((m) => m.authRoutes),
   },
   {
     path: '',

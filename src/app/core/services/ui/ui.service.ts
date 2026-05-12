@@ -1,26 +1,34 @@
-import { effect, Injectable, signal } from '@angular/core';
+import { computed, effect, Injectable, signal } from '@angular/core';
 
-export type Theme = 'light' | 'dark';
+export type Theme = 'light' | 'dark' | 'system';
 
 @Injectable({ providedIn: 'root' })
 export class UiService {
-  readonly theme = signal<Theme>((localStorage.getItem('theme') as Theme) ?? 'light');
+  readonly userTheme = signal<Theme>((localStorage.getItem('theme') as Theme) ?? 'light');
+
+  private readonly systemDarkMode = signal<boolean>(
+    window.matchMedia('(prefers-color-scheme: dark)').matches,
+  );
+
+  readonly actualTheme = computed<Theme>(() => {
+    return this.userTheme() === 'system'
+      ? this.systemDarkMode()
+        ? 'dark'
+        : 'light'
+      : this.userTheme();
+  });
 
   readonly sidebarOpen = signal<boolean>(true);
 
-  readonly deadlineNotifications = signal<boolean>(
-    localStorage.getItem('deadlineNotifications') !== 'false',
-  );
-
-  readonly hoursBeforeDeadline = signal<number>(
-    Number(localStorage.getItem('hoursBeforeDeadline') ?? 24),
-  );
-
   constructor() {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+      this.systemDarkMode.set(e.matches);
+    });
+
     effect(() => {
-      localStorage.setItem('theme', this.theme());
-      localStorage.setItem('deadlineNotifications', String(this.deadlineNotifications()));
-      localStorage.setItem('hoursBeforeDeadline', String(this.hoursBeforeDeadline()));
+      const theme = this.userTheme();
+
+      localStorage.setItem('theme', theme);
     });
   }
 }

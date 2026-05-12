@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ProfileFormComponent } from '../../components/profile-form/profile-form.component';
-import { NotificationFormComponent } from '../../components/notification-form/notification-form.component';
+import { SettingsFormComponent } from '../../components/settings-form/settings-form.component';
 
 @Component({
   selector: 'app-settings-page',
-  imports: [ProfileFormComponent, NotificationFormComponent],
+  imports: [ProfileFormComponent, SettingsFormComponent],
   templateUrl: './settings-page.component.html',
   styleUrl: './settings-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

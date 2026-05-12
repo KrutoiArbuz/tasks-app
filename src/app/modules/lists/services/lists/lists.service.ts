@@ -16,7 +16,7 @@ export class ListsService {
   async createList(data: ListCreateInput): Promise<List> {
     const newList: List = {
       ...data,
-      id: `list-${Date.now()}`,
+      id: `list-${crypto.randomUUID()}`,
       sharedWith: [],
       createdAt: Timestamp.now(),
     };

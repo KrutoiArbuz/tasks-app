@@ -1,15 +1,18 @@
-import { Injectable, computed, signal } from '@angular/core';
-//import { inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Observable, of, switchMap } from 'rxjs';
 //import { Auth } from '@angular/fire/auth';
 import { Task, TaskCreateInput } from '../../models/task.model';
 //import { environment } from '../../../../../environments/environment';
 import { MOCK_TASKS } from '../../../../mocks/mock-data';
 import { Timestamp } from 'firebase/firestore';
+import { AuthService } from '../../../auth/services/auth/auth.service';
+import { toObservable } from '@angular/core/rxjs-interop';
 
 @Injectable({ providedIn: 'root' })
 export class TasksService {
+  private authService = inject(AuthService);
   //private auth = inject(Auth);
+  private readonly emptyTasks: Task[] = [];
 
   readonly tasks = signal<Task[]>([...MOCK_TASKS]);
   readonly activeTasks = computed(() => this.tasks().filter((t) => !t.completed));
@@ -22,6 +25,9 @@ export class TasksService {
     }
     return map;
   });
+  readonly sharedTasks$ = toObservable(this.authService.currentUser).pipe(
+    switchMap((user) => (user ? this.subscribeToSharedTasks(user.uid) : of(this.emptyTasks))),
+  );
 
   async getTask(taskId: string): Promise<Task> {
     const task = this.tasks().find((t) => t.id === taskId);
@@ -32,7 +38,7 @@ export class TasksService {
   async createTask(data: TaskCreateInput): Promise<Task> {
     const newTask: Task = {
       ...data,
-      id: `task-${Date.now()}`,
+      id: `task-${crypto.randomUUID()}`,
       completed: false,
       sharedWith: [],
       commentsCount: 0,

@@ -18,7 +18,7 @@ export class CommentsService {
     if (!uid) throw new Error('Not authenticated');
 
     const newComment: Comment = {
-      id: `comment-${Date.now()}`,
+      id: `comment-${crypto.randomUUID()}`,
       taskId,
       authorId: uid,
       text,

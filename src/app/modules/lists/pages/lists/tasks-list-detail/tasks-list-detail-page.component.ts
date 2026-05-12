@@ -1,7 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { Timestamp } from 'firebase/firestore';
 import { TasksService } from '../../../../tasks/services/tasks/tasks.service';
 import { AuthService } from '../../../../auth/services/auth/auth.service';
@@ -17,14 +15,11 @@ import { TaskCardComponent } from '../../../../../shared/ui/task-card/task-card.
   templateUrl: './tasks-list-detail-page.component.html',
 })
 export class TasksListDetailPageComponent {
-  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly tasksService = inject(TasksService);
   private readonly auth = inject(AuthService);
 
-  readonly listId = toSignal(this.route.paramMap.pipe(map((p) => p.get('listId') ?? '')), {
-    initialValue: '',
-  });
+  readonly listId = input.required<string>();
 
   readonly tasks = computed(() =>
     this.tasksService.tasks().filter((t) => t.listId === this.listId()),

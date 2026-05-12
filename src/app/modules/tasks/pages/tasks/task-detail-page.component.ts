@@ -1,7 +1,5 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { TasksService } from '../../services/tasks/tasks.service';
 import { Task } from '../../models/task.model';
 import { ShareDialogComponent } from '../../components/share-dialog/share-dialog.component';
@@ -16,13 +14,10 @@ import { DeadlineBadgeComponent } from '../../../../shared/ui/deadline-badge/dea
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskDetailPageComponent {
-  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly tasksService = inject(TasksService);
 
-  readonly taskId = toSignal(this.route.paramMap.pipe(map((p) => p.get('taskId') ?? '')), {
-    initialValue: '',
-  });
+  readonly taskId = input.required<string>();
 
   protected readonly task = signal<Task | null>(null);
   protected readonly loading = signal(true);

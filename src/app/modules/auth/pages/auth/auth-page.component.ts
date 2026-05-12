@@ -1,9 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
 import { AuthFormComponent } from '../../components/auth-form/auth-form.component';
-import { toAuthMode } from '../../models/auth-mode';
+import { AuthMode } from '../../models/auth-mode';
 
 @Component({
   selector: 'app-auth-page',
@@ -14,11 +12,8 @@ import { toAuthMode } from '../../models/auth-mode';
 })
 export class AuthPageComponent {
   private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
 
-  readonly mode = toSignal(this.route.data.pipe(map((d) => toAuthMode(d['mode']))), {
-    initialValue: toAuthMode(undefined),
-  });
+  readonly mode = input<AuthMode>('login');
 
   protected async onSuccess(): Promise<void> {
     await this.router.navigate(['/lists']);

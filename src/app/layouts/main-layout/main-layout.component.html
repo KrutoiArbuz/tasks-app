@@ -1,1 +1,7 @@
-<p>main-layout works!</p>
+<app-header />
+<div [class.sidebar-open]="ui.sidebarOpen()">
+  <app-sidebar />
+  <main>
+    <router-outlet />
+  </main>
+</div>

@@ -1,1 +1,4 @@
-<p>comment-input works!</p>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <input formControlName="text" placeholder="Написать комментарий..." />
+  <button type="submit" [disabled]="loading() || form.invalid">Отправить</button>
+</form>

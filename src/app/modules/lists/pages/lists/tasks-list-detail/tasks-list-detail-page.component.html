@@ -1,1 +1,20 @@
-<p>tasks-list-detail-page works!</p>
+<div>
+  <h2>Задачи списка</h2>
+
+  @for (task of tasks(); track task.id) {
+    <app-task-card
+      [task]="task"
+      (taskClick)="openTask(task.id)"
+      (taskComplete)="toggleComplete(task)"
+      (taskDelete)="deleteTask(task.id)"
+    />
+  } @empty {
+    <p>Нет задач. Создайте первую!</p>
+  }
+
+  @if (showEditor()) {
+    <app-task-editor (save)="createTask($event)" (editorCancel)="showEditor.set(false)" />
+  } @else {
+    <button (click)="showEditor.set(true)">+ Задача</button>
+  }
+</div>

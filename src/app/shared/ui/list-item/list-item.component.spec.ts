@@ -13,6 +13,9 @@ describe('ListItemComponent', () => {
 
     fixture = TestBed.createComponent(ListItemComponent);
     component = fixture.componentInstance;
+
+    fixture.componentRef.setInput('list', { id: '1', title: 'Test List' });
+
     fixture.detectChanges();
   });
 

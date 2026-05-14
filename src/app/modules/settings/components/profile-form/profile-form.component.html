@@ -1,1 +1,14 @@
-<p>profile-form works!</p>
+<form [formGroup]="form" (ngSubmit)="save()">
+  <h2>Профиль</h2>
+  <input formControlName="displayName" placeholder="Имя" />
+  <input formControlName="photoURL" placeholder="URL фото" type="url" />
+
+  @if (error()) {
+    <p>{{ error() }}</p>
+  }
+  @if (saved()) {
+    <p>Сохранено</p>
+  }
+
+  <button type="submit" [disabled]="loading() || form.invalid || form.pristine">Сохранить</button>
+</form>

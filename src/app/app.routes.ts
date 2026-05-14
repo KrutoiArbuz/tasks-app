@@ -3,20 +3,14 @@ import { authGuard } from './modules/auth/guards/auth/auth.guard';
 
 export const routes: Routes = [
   {
-    path: 'login',
-    loadComponent: () =>
-      import('./modules/auth/pages/auth/auth-page.component').then((m) => m.AuthPageComponent),
-    data: { mode: 'login' },
-  },
-  {
-    path: 'register',
-    loadComponent: () =>
-      import('./modules/auth/pages/auth/auth-page.component').then((m) => m.AuthPageComponent),
-    data: { mode: 'register' },
+    path: '',
+    loadChildren: () => import('./modules/auth/auth.routes').then((m) => m.authRoutes),
   },
   {
     path: '',
     canActivate: [authGuard],
+    loadComponent: () =>
+      import('./layouts/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
     children: [
       {
         path: 'lists',
@@ -58,5 +52,5 @@ export const routes: Routes = [
       { path: '', redirectTo: 'lists', pathMatch: 'full' },
     ],
   },
-  { path: '**', redirectTo: 'lists' },
+  { path: '**', redirectTo: 'login' },
 ];

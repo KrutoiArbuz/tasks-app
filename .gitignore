@@ -7,7 +7,7 @@
 /bazel-out
 
 # Node
-/node_modules
+node_modules
 npm-debug.log
 yarn-error.log
 
@@ -48,4 +48,7 @@ Thumbs.db
 
 environment.ts
 environment.prod.ts
+.wrangler
 
+dist
+.dev.vars

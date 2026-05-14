@@ -1,0 +1,11 @@
+<fieldset [formGroup]="group()">
+  <label>
+    <input type="checkbox" formControlName="deadlineNotifications" />
+    Уведомления о дедлайнах
+  </label>
+
+  <label>
+    За сколько часов
+    <input type="number" formControlName="hoursBeforeDeadline" min="1" />
+  </label>
+</fieldset>

@@ -1,1 +1,27 @@
-<p>auth-form works!</p>
+<form [formGroup]="form" (ngSubmit)="submit()">
+  @if (mode() === 'register') {
+    <input formControlName="displayName" placeholder="Имя пользователя" />
+  }
+
+  <input formControlName="email" type="email" placeholder="Email" />
+  <input formControlName="password" type="password" placeholder="Пароль" />
+  @if (mode() === 'register') {
+    <input formControlName="repeatPassword" type="password" placeholder="Повторите пароль" />
+  }
+
+  @if (error()) {
+    <p>{{ error() }}</p>
+  }
+
+  <button type="submit" [disabled]="loading() || form.invalid">
+    {{ mode() === 'login' ? 'Войти' : 'Зарегистрироваться' }}
+  </button>
+
+  <button type="button" (click)="signInWithGoogle()" [disabled]="loading()">Google</button>
+
+  @if (mode() === 'login') {
+    <a routerLink="/register">Создать аккаунт</a>
+  } @else {
+    <a routerLink="/login">Уже есть аккаунт</a>
+  }
+</form>

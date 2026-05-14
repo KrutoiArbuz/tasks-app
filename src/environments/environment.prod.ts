@@ -1,5 +1,6 @@
 export const environment = {
   production: true,
+  workersUrl: 'https://tasks-app-workers-production.tasks-app-kilovatov.workers.dev',
   firebase: {
     apiKey: 'AIzaSyDD6gKtqthPYfJ5nX3Es0yuOch6IlaAMlY',
     authDomain: 'tasks-app-39bb2.firebaseapp.com',

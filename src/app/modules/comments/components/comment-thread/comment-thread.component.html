@@ -1,1 +1,9 @@
-<p>comment-thread works!</p>
+<section>
+  <h3>Комментарии</h3>
+
+  @for (comment of comments(); track comment.id) {
+    <app-comment-item [comment]="comment" (itemDelete)="deleteComment(comment.id)" />
+  }
+
+  <app-comment-input [taskId]="taskId()" />
+</section>

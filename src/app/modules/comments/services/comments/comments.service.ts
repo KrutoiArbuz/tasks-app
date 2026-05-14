@@ -1,20 +1,39 @@
-import { Injectable, signal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { inject, Injectable, signal } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
+import { map, Observable } from 'rxjs';
 import { Comment } from '../../models/comment.model';
+import { MOCK_COMMENTS } from '../../../../mocks/mock-data';
+import { Timestamp } from 'firebase/firestore';
+import { AuthService } from '../../../auth/services/auth/auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class CommentsService {
-  readonly byTaskId = signal<Map<string, Comment[]>>(new Map());
+  private readonly auth = inject(AuthService);
 
-  addComment(_taskId: string, _text: string): Promise<Comment> {
-    throw new Error('not implemented');
+  private readonly comments = signal<Comment[]>([...MOCK_COMMENTS]);
+  private readonly comments$ = toObservable(this.comments);
+
+  async addComment(taskId: string, text: string): Promise<Comment> {
+    const uid = this.auth.currentUser()?.uid;
+    if (!uid) throw new Error('Not authenticated');
+
+    const newComment: Comment = {
+      id: `comment-${crypto.randomUUID()}`,
+      taskId,
+      authorId: uid,
+      text,
+      createdAt: Timestamp.now(),
+    };
+
+    this.comments.update((list) => [...list, newComment]);
+    return newComment;
   }
 
-  deleteComment(_taskId: string, _commentId: string): Promise<void> {
-    throw new Error('not implemented');
+  async deleteComment(_taskId: string, commentId: string): Promise<void> {
+    this.comments.update((list) => list.filter((c) => c.id !== commentId));
   }
 
-  subscribeToComments(_taskId: string): Observable<Comment[]> {
-    throw new Error('not implemented');
+  subscribeToComments(taskId: string): Observable<Comment[]> {
+    return this.comments$.pipe(map((list) => list.filter((c) => c.taskId === taskId)));
   }
 }

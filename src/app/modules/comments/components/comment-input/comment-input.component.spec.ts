@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CommentInputComponent } from './comment-input.component';
+import { Auth } from '@angular/fire/auth';
 
 describe('CommentInputComponent', () => {
   let component: CommentInputComponent;
@@ -9,6 +10,7 @@ describe('CommentInputComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CommentInputComponent],
+      providers: [{ provide: Auth, useValue: {} }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CommentInputComponent);

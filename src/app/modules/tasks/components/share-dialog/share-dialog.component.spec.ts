@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ShareDialogComponent } from './share-dialog.component';
+import { Auth } from '@angular/fire/auth';
 
 describe('ShareDialogComponent', () => {
   let component: ShareDialogComponent;
@@ -9,6 +10,7 @@ describe('ShareDialogComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ShareDialogComponent],
+      providers: [{ provide: Auth, useValue: {} }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ShareDialogComponent);

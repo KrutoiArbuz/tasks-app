@@ -1,1 +1,18 @@
-<p>header works!</p>
+<header>
+  <button type="button" (click)="toggleSidebar()" aria-label="Открыть/закрыть меню">Меню</button>
+  <span>{{ user()?.displayName }}</span>
+  <button type="button" (click)="toggleTheme()" aria-label="Переключить тему оформления">
+    @switch (userTheme()) {
+      @case ('light') {
+        Светлая
+      }
+      @case ('dark') {
+        Тёмная
+      }
+      @default {
+        Системная
+      }
+    }
+  </button>
+  <button type="button" (click)="signOut()">Выйти</button>
+</header>

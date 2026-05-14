@@ -1,1 +1,3 @@
-<p>deadline-badge works!</p>
+@if (deadline()) {
+  <span [class]="badgeClass()">{{ label() }}</span>
+}

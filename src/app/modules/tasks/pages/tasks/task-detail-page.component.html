@@ -1,1 +1,26 @@
-<p>task-detail-page works!</p>
+@if (task(); as t) {
+  <article>
+    <h1>{{ t.title }}</h1>
+    <p>{{ t.description }}</p>
+
+    <app-deadline-badge [deadline]="t.deadline" />
+
+    <label>
+      <input type="checkbox" [checked]="t.completed" (change)="toggleComplete()" />
+      Выполнено
+    </label>
+
+    <button type="button" (click)="showShare.set(true)">Поделиться</button>
+    <button type="button" (click)="deleteTask()">Удалить</button>
+
+    @if (showShare()) {
+      <app-share-dialog [taskId]="t.id" (dialogClose)="showShare.set(false)" />
+    }
+
+    <app-comment-thread [taskId]="t.id" />
+  </article>
+} @else if (loading()) {
+  <p>Загрузка...</p>
+} @else {
+  <p>Задача не найдена</p>
+}

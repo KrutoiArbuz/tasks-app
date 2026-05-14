@@ -13,3 +13,14 @@ export interface Task {
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
+
+export interface TaskFormValue {
+  title: string;
+  description: string;
+  deadline: Date | null;
+}
+
+export type TaskCreateInput = Pick<
+  Task,
+  'listId' | 'ownerId' | 'title' | 'description' | 'deadline'
+>;

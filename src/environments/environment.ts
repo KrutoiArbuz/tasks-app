@@ -1,5 +1,6 @@
 export const environment = {
   production: false,
+  workersUrl: 'http://localhost:8787',
   firebase: {
     apiKey: 'AIzaSyDD6gKtqthPYfJ5nX3Es0yuOch6IlaAMlY',
     authDomain: 'tasks-app-39bb2.firebaseapp.com',

@@ -1,1 +1,11 @@
-<p>list-item works!</p>
+<div
+  tabindex="0"
+  role="button"
+  [style.borderColor]="list().color"
+  (click)="itemSelect.emit()"
+  (keydown.enter)="itemSelect.emit()"
+  (keydown.space)="$event.preventDefault(); itemSelect.emit()"
+>
+  <span>{{ list().title }}</span>
+  <button type="button" (click)="$event.stopPropagation(); itemDelete.emit()">Удалить</button>
+</div>

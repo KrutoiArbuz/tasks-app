@@ -8,3 +8,5 @@ export interface List {
   sharedWith: string[];
   createdAt: Timestamp;
 }
+
+export type ListCreateInput = Pick<List, 'ownerId' | 'title' | 'color'>;

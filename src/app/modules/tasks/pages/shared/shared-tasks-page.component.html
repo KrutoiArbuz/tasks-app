@@ -1,1 +1,13 @@
-<p>shared-tasks-page works!</p>
+<div>
+  <h1>Доступные мне задачи</h1>
+
+  @for (task of tasks(); track task.id) {
+    <app-task-card
+      [task]="task"
+      (taskClick)="openTask(task.id)"
+      (taskComplete)="toggleComplete(task)"
+    />
+  } @empty {
+    <p>Нет задач, которыми поделились с вами</p>
+  }
+</div>

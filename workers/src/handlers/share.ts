@@ -1,6 +1,6 @@
 import type { Env } from '../index';
 import { verifyIdToken, extractToken } from '../lib/firebase-auth';
-import { getDoc, getUidByEmail, arrayUnion, fromFs } from '../lib/firestore';
+import { getDoc, getUidByEmail, arrayUnion, queryTaskIdsByList, fromFs } from '../lib/firestore';
 import { AuthError } from '../lib/errors';
 
 type Target = 'task' | 'list';
@@ -25,12 +25,21 @@ export async function handleShare(request: Request, env: Env, target: Target): P
     if (!fields) return json({ error: 'Not found' }, 404);
 
     const doc = fromFs(fields);
-    if (doc['ownerId'] !== callerUid) return json({ error: 'Forbidden' }, 403);
+    const sharedWith = Array.isArray(doc['sharedWith']) ? doc['sharedWith'] : [];
+    const canShare = doc['ownerId'] === callerUid || sharedWith.includes(callerUid);
+    if (!canShare) return json({ error: 'Forbidden' }, 403);
 
     const targetUid = await getUidByEmail(env, email);
     if (!targetUid) return json({ error: 'User not found' }, 404);
 
     await arrayUnion(env, collection, id, 'sharedWith', targetUid);
+
+    if (target === 'list') {
+      const taskIds = await queryTaskIdsByList(env, id);
+      await Promise.allSettled(
+        taskIds.map((taskId) => arrayUnion(env, 'tasks', taskId, 'sharedWith', targetUid)),
+      );
+    }
 
     return json({ success: true });
   } catch (err) {

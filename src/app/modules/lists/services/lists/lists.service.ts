@@ -1,62 +1,116 @@
-import { Injectable, signal } from '@angular/core';
-//import { inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
-//import { Auth } from '@angular/fire/auth';
+import { computed, inject, Injectable, Injector, runInInjectionContext } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Auth } from '@angular/fire/auth';
+import {
+  addDoc,
+  collection,
+  collectionData,
+  deleteDoc,
+  doc,
+  Firestore,
+  orderBy,
+  query,
+  serverTimestamp,
+  Timestamp,
+  updateDoc,
+  where,
+} from '@angular/fire/firestore';
+import { combineLatest, map, Observable, of, switchMap } from 'rxjs';
+import { AuthService } from '../../../auth/services/auth/auth.service';
 import { List, ListCreateInput } from '../../models/list.model';
-//import { environment } from '../../../../../environments/environment';
-import { MOCK_LISTS } from '../../../../mocks/mock-data';
-import { Timestamp } from 'firebase/firestore';
+import { toList } from '../../utils/list.mapper';
+import { environment } from '../../../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ListsService {
-  //  private auth = inject(Auth);
+  private readonly firestore = inject(Firestore);
+  private readonly auth = inject(AuthService);
+  private readonly rawAuth = inject(Auth);
+  private readonly injector = inject(Injector);
 
-  readonly lists = signal<List[]>([...MOCK_LISTS]);
+  private readonly lists$ = toObservable(this.auth.currentUser).pipe(
+    switchMap((user) => (user ? this.queryLists(user.uid) : of(new Array<List>()))),
+  );
+
+  readonly lists = toSignal(this.lists$, { initialValue: new Array<List>() });
+
+  readonly sharedLists = computed<List[]>(() => {
+    const user = this.auth.currentUser();
+    return user ? this.lists().filter((l) => l.sharedWith.includes(user.uid)) : [];
+  });
+
+  private queryLists(userId: string): Observable<List[]> {
+    return runInInjectionContext(this.injector, () => {
+      const col = collection(this.firestore, 'lists');
+
+      const owned$: Observable<List[]> = collectionData(
+        query(col, where('ownerId', '==', userId), orderBy('createdAt', 'desc')),
+        { idField: 'id' },
+      ).pipe(map((docs) => docs.map(toList)));
+
+      const shared$: Observable<List[]> = collectionData(
+        query(col, where('sharedWith', 'array-contains', userId), orderBy('createdAt', 'desc')),
+        { idField: 'id' },
+      ).pipe(map((docs) => docs.map(toList)));
+
+      return combineLatest([owned$, shared$]).pipe(
+        map(([owned, shared]) => {
+          const ids = new Set(owned.map((l) => l.id));
+          return [...owned, ...shared.filter((l) => !ids.has(l.id))];
+        }),
+      );
+    });
+  }
 
   async createList(data: ListCreateInput): Promise<List> {
-    const newList: List = {
-      ...data,
-      id: `list-${crypto.randomUUID()}`,
+    const uid = this.auth.currentUser()?.uid;
+    if (!uid) throw new Error('Not authenticated');
+
+    const base: Pick<List, 'ownerId' | 'title' | 'color' | 'sharedWith'> = {
+      ownerId: uid,
+      title: data.title,
+      color: data.color,
       sharedWith: [],
-      createdAt: Timestamp.now(),
     };
-    this.lists.update((lists) => [newList, ...lists]);
-    return newList;
+
+    const ref = await runInInjectionContext(this.injector, () =>
+      addDoc(collection(this.firestore, 'lists'), { ...base, createdAt: serverTimestamp() }),
+    );
+
+    return { ...base, id: ref.id, createdAt: Timestamp.now() };
   }
 
-  updateList(listId: string, patch: Partial<List>): Promise<void> {
-    this.lists.update((lists) => lists.map((l) => (l.id === listId ? { ...l, ...patch } : l)));
-    return Promise.resolve();
+  async updateList(listId: string, patch: Partial<List>): Promise<void> {
+    await runInInjectionContext(this.injector, () =>
+      updateDoc(doc(this.firestore, 'lists', listId), patch),
+    );
   }
 
-  deleteList(listId: string): Promise<void> {
-    this.lists.update((lists) => lists.filter((l) => l.id !== listId));
-    return Promise.resolve();
+  async deleteList(listId: string): Promise<void> {
+    await runInInjectionContext(this.injector, () =>
+      deleteDoc(doc(this.firestore, 'lists', listId)),
+    );
   }
 
-  subscribeToLists(_userId: string): Observable<List[]> {
-    return of(this.lists());
-  }
+  async shareList(listId: string, email: string): Promise<void> {
+    const token = await this.rawAuth.currentUser?.getIdToken();
+    if (!token) throw new Error('Not authenticated');
 
-  searchLists(_query: string, _cursor?: string, _limit?: number): Promise<List[]> {
-    const q = _query.toLowerCase();
-    return Promise.resolve(this.lists().filter((l) => l.title.toLowerCase().includes(q)));
-  }
+    const res = await fetch(`${environment.workersUrl}/share-list`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ id: listId, email }),
+    });
 
-  async shareList(_listId: string, _email: string): Promise<void> {
-    //const token = await this.auth.currentUser?.getIdToken();
-    //if (!token) throw new Error('Not authenticated');
-
-    //const res = await fetch(`${environment.workersUrl}/share-list`, {
-    //  method: 'POST',
-    //  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    //  body: JSON.stringify({ id: listId, email }),
-    //});
-
-    //if (!res.ok) {
-    //  const error = (await res.json()) as { error?: string };
-    //  throw new Error(error.error ?? `Share failed: ${res.status}`);
-
-    console.log('[mock] shareList', _listId, _email);
+    if (!res.ok) {
+      let message = `Ошибка сервера: ${res.status}`;
+      try {
+        const body: { error?: string } = await res.json();
+        if (body.error) message = body.error;
+      } catch {
+        /* non-JSON response */
+      }
+      throw new Error(message);
+    }
   }
 }

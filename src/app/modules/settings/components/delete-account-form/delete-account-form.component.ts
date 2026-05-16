@@ -7,7 +7,7 @@ import { mapFirebaseError } from '../../../../shared/utils/firebase-errors';
 @Component({
   selector: 'app-delete-account-form',
   templateUrl: './delete-account-form.component.html',
-  styleUrl: './delete-account-form.component.scss',
+  styleUrl: './delete-account-form.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeleteAccountFormComponent {

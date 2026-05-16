@@ -8,7 +8,7 @@ import { ShareDialogComponent } from '../../../modules/tasks/components/share-di
   selector: 'app-sidebar',
   imports: [RouterLink, RouterLinkActive, ShareDialogComponent],
   templateUrl: './sidebar.component.html',
-  styleUrl: './sidebar.component.scss',
+  styleUrl: './sidebar.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarComponent {

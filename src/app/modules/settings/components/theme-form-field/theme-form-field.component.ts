@@ -6,7 +6,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
   selector: 'app-theme-form-field',
   imports: [ReactiveFormsModule],
   templateUrl: './theme-form-field.component.html',
-  styleUrl: './theme-form-field.component.scss',
+  styleUrl: './theme-form-field.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ThemeFormFieldComponent {

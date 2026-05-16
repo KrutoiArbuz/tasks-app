@@ -6,7 +6,7 @@ import { CommentsService } from '../../services/comments/comments.service';
   selector: 'app-comment-input',
   imports: [ReactiveFormsModule],
   templateUrl: './comment-input.component.html',
-  styleUrl: './comment-input.component.scss',
+  styleUrl: './comment-input.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommentInputComponent {

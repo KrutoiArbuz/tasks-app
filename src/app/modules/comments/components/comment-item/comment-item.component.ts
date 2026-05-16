@@ -6,7 +6,7 @@ import { AuthService } from '../../../auth/services/auth/auth.service';
   selector: 'app-comment-item',
   imports: [],
   templateUrl: './comment-item.component.html',
-  styleUrl: './comment-item.component.scss',
+  styleUrl: './comment-item.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommentItemComponent {

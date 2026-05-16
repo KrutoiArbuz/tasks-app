@@ -8,7 +8,7 @@ import { SidebarComponent } from './sidebar/sidebar.component';
   selector: 'app-main-layout',
   imports: [RouterOutlet, HeaderComponent, SidebarComponent],
   templateUrl: './main-layout.component.html',
-  styleUrl: './main-layout.component.scss',
+  styleUrl: './main-layout.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MainLayoutComponent {

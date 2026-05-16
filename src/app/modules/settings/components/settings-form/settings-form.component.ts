@@ -11,7 +11,7 @@ import { ThemeFormFieldComponent } from '../theme-form-field/theme-form-field.co
   selector: 'app-settings-form',
   imports: [NotificationFormFieldComponent, ThemeFormFieldComponent],
   templateUrl: './settings-form.component.html',
-  styleUrl: './settings-form.component.scss',
+  styleUrl: './settings-form.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsFormComponent {

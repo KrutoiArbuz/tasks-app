@@ -4,7 +4,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   selector: 'app-user-avatar',
   imports: [],
   templateUrl: './user-avatar.component.html',
-  styleUrl: './user-avatar.component.scss',
+  styleUrl: './user-avatar.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserAvatarComponent {

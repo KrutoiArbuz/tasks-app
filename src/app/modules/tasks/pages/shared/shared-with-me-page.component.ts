@@ -10,7 +10,7 @@ import { ListItemComponent } from '../../../../shared/ui/list-item/list-item.com
   selector: 'app-shared-with-me-page',
   imports: [TaskCardComponent, ListItemComponent],
   templateUrl: './shared-with-me-page.component.html',
-  styleUrl: './shared-with-me-page.component.scss',
+  styleUrl: './shared-with-me-page.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SharedWithMePageComponent {

@@ -6,7 +6,7 @@ import { NotificationService } from '../../services/notification/notification.se
   selector: 'app-notification-form-field',
   imports: [ReactiveFormsModule],
   templateUrl: './notification-form-field.component.html',
-  styleUrl: './notification-form-field.component.scss',
+  styleUrl: './notification-form-field.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationFormFieldComponent {

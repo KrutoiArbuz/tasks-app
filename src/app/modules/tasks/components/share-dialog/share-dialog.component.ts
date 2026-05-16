@@ -7,7 +7,7 @@ import { ListsService } from '../../../lists/services/lists/lists.service';
   selector: 'app-share-dialog',
   imports: [ReactiveFormsModule],
   templateUrl: './share-dialog.component.html',
-  styleUrl: './share-dialog.component.scss',
+  styleUrl: './share-dialog.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShareDialogComponent {

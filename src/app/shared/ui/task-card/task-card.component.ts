@@ -6,7 +6,7 @@ import { DeadlineBadgeComponent } from '../deadline-badge/deadline-badge.compone
   selector: 'app-task-card',
   imports: [DeadlineBadgeComponent],
   templateUrl: './task-card.component.html',
-  styleUrl: './task-card.component.scss',
+  styleUrl: './task-card.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskCardComponent {

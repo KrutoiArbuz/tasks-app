@@ -5,7 +5,7 @@ import { RouterOutlet } from '@angular/router';
   imports: [RouterOutlet],
   selector: 'app-auth-layout',
   templateUrl: './auth-layout.component.html',
-  styleUrl: './auth-layout.component.scss',
+  styleUrl: './auth-layout.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthLayoutComponent {}

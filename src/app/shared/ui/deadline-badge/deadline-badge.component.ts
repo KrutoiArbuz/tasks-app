@@ -5,7 +5,7 @@ import { Timestamp } from '@angular/fire/firestore';
   selector: 'app-deadline-badge',
   imports: [],
   templateUrl: './deadline-badge.component.html',
-  styleUrl: './deadline-badge.component.scss',
+  styleUrl: './deadline-badge.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeadlineBadgeComponent {

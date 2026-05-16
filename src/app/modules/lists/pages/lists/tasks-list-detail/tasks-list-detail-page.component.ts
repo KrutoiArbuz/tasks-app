@@ -14,7 +14,7 @@ import { TaskCardComponent } from '../../../../../shared/ui/task-card/task-card.
   selector: 'app-tasks-list-detail-page',
   imports: [TaskEditorComponent, TaskCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './tasks-list-detail-page.component.scss',
+  styleUrl: './tasks-list-detail-page.component.less',
   templateUrl: './tasks-list-detail-page.component.html',
 })
 export class TasksListDetailPageComponent {

@@ -17,7 +17,7 @@ import { mapFirebaseError } from '../../../../shared/utils/firebase-errors';
   selector: 'app-auth-form',
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './auth-form.component.html',
-  styleUrl: './auth-form.component.scss',
+  styleUrl: './auth-form.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthFormComponent {

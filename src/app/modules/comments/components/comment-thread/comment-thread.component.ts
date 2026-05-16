@@ -8,7 +8,7 @@ import { CommentInputComponent } from '../comment-input/comment-input.component'
   selector: 'app-comment-thread',
   imports: [CommentItemComponent, CommentInputComponent],
   templateUrl: './comment-thread.component.html',
-  styleUrl: './comment-thread.component.scss',
+  styleUrl: './comment-thread.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommentThreadComponent {

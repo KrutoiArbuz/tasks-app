@@ -15,7 +15,7 @@ import { mapFirebaseError } from '../../../../shared/utils/firebase-errors';
   selector: 'app-profile-form',
   imports: [ReactiveFormsModule],
   templateUrl: './profile-form.component.html',
-  styleUrl: './profile-form.component.scss',
+  styleUrl: './profile-form.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileFormComponent {

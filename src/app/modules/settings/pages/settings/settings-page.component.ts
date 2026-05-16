@@ -7,7 +7,7 @@ import { DeleteAccountFormComponent } from '../../components/delete-account-form
   selector: 'app-settings-page',
   imports: [ProfileFormComponent, SettingsFormComponent, DeleteAccountFormComponent],
   templateUrl: './settings-page.component.html',
-  styleUrl: './settings-page.component.scss',
+  styleUrl: './settings-page.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsPageComponent {}

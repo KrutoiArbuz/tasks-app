@@ -5,7 +5,7 @@ import { List } from '../../../modules/lists/models/list.model';
   selector: 'app-list-item',
   imports: [],
   templateUrl: './list-item.component.html',
-  styleUrl: './list-item.component.scss',
+  styleUrl: './list-item.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListItemComponent {

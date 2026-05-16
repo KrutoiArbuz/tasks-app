@@ -14,7 +14,7 @@ import { DeadlineBadgeComponent } from '../../../../shared/ui/deadline-badge/dea
   selector: 'app-task-detail-page',
   imports: [ShareDialogComponent, CommentThreadComponent, DeadlineBadgeComponent],
   templateUrl: './task-detail-page.component.html',
-  styleUrl: './task-detail-page.component.scss',
+  styleUrl: './task-detail-page.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskDetailPageComponent {

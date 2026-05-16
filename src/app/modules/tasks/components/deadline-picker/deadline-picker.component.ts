@@ -5,7 +5,7 @@ import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/f
   selector: 'app-deadline-picker',
   imports: [FormsModule],
   templateUrl: './deadline-picker.component.html',
-  styleUrl: './deadline-picker.component.scss',
+  styleUrl: './deadline-picker.component.less',
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,

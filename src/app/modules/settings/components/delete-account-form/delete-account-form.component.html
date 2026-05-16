@@ -1,0 +1,19 @@
+<section>
+  <h2>Удалить аккаунт</h2>
+
+  @if (error()) {
+    <p>{{ error() }}</p>
+  }
+
+  @if (!confirmDelete()) {
+    <button type="button" (click)="confirmDelete.set(true)">Удалить аккаунт</button>
+  } @else {
+    <p>Это действие необратимо. Все ваши данные будут удалены.</p>
+    <div>
+      <button type="button" (click)="confirmDelete.set(false)">Отмена</button>
+      <button type="button" [disabled]="deleting()" (click)="deleteAccount()">
+        {{ deleting() ? 'Удаление...' : 'Да, удалить аккаунт' }}
+      </button>
+    </div>
+  }
+</section>

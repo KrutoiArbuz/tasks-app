@@ -11,6 +11,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth/auth.service';
 import { AuthMode } from '../../models/auth-mode';
+import { mapFirebaseError } from '../../../../shared/utils/firebase-errors';
 
 @Component({
   selector: 'app-auth-form',
@@ -89,7 +90,7 @@ export class AuthFormComponent {
       await fn();
       this.success.emit();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'Неизвестная ошибка');
+      this.error.set(mapFirebaseError(err));
     } finally {
       this.loading.set(false);
     }

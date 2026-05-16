@@ -7,8 +7,9 @@ import {
   untracked,
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Auth, updateProfile } from '@angular/fire/auth';
 import { AuthService } from '../../../auth/services/auth/auth.service';
+import { UsersService } from '../../../auth/services/users/users.service';
+import { mapFirebaseError } from '../../../../shared/utils/firebase-errors';
 
 @Component({
   selector: 'app-profile-form',
@@ -18,14 +19,14 @@ import { AuthService } from '../../../auth/services/auth/auth.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileFormComponent {
-  private readonly auth = inject(Auth);
   private readonly authService = inject(AuthService);
+  private readonly usersService = inject(UsersService);
 
-  readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
-  readonly saved = signal(false);
+  protected readonly loading = signal(false);
+  protected readonly error = signal<string | null>(null);
+  protected readonly saved = signal(false);
 
-  readonly form = new FormGroup({
+  protected readonly form = new FormGroup({
     displayName: new FormControl<string>('', {
       nonNullable: true,
       validators: [Validators.required],
@@ -38,8 +39,8 @@ export class ProfileFormComponent {
       const user = this.authService.currentUser();
       if (user && untracked(() => this.form.pristine)) {
         this.form.patchValue({
-          displayName: user.displayName ?? '',
-          photoURL: user.photoURL ?? '',
+          displayName: user.displayName,
+          photoURL: user.photoURL,
         });
       }
     });
@@ -54,14 +55,11 @@ export class ProfileFormComponent {
     this.saved.set(false);
 
     try {
-      const firebaseUser = this.auth.currentUser;
-      if (!firebaseUser) throw new Error('Not authenticated');
-
-      await updateProfile(firebaseUser, { displayName, photoURL: photoURL || null });
+      await this.usersService.updateUserProfile({ displayName, photoURL: photoURL || '' });
       this.form.markAsPristine();
       this.saved.set(true);
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'Ошибка сохранения');
+      this.error.set(mapFirebaseError(err));
     } finally {
       this.loading.set(false);
     }

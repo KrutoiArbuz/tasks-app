@@ -25,10 +25,10 @@ export class AuthFormComponent {
   readonly mode = input<AuthMode>('login');
   readonly success = output<void>();
 
-  readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
+  protected readonly loading = signal(false);
+  protected readonly error = signal<string | null>(null);
 
-  readonly form = new FormGroup({
+  protected readonly form = new FormGroup({
     displayName: new FormControl<string>('', { nonNullable: true }),
 
     email: new FormControl<string>('', {
@@ -63,7 +63,7 @@ export class AuthFormComponent {
     });
   }
 
-  async submit(): Promise<void> {
+  protected async submit(): Promise<void> {
     if (this.form.invalid) return;
     const { email, password, displayName, repeatPassword } = this.form.getRawValue();
     if (this.mode() === 'register' && password !== repeatPassword) {
@@ -77,7 +77,7 @@ export class AuthFormComponent {
     );
   }
 
-  async signInWithGoogle(): Promise<void> {
+  protected async signInWithGoogle(): Promise<void> {
     await this.runAuth(() => this.auth.signInWithGoogle());
   }
 

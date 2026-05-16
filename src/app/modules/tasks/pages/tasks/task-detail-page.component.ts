@@ -1,5 +1,9 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { debounceTime, from, of, share, switchMap } from 'rxjs';
+import { catchError, filter } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TasksService } from '../../services/tasks/tasks.service';
 import { Task } from '../../models/task.model';
 import { ShareDialogComponent } from '../../components/share-dialog/share-dialog.component';
@@ -24,21 +28,42 @@ export class TaskDetailPageComponent {
   protected readonly showShare = signal(false);
 
   constructor() {
-    effect(async () => {
-      const taskId = this.taskId();
-      if (!taskId) return;
-
-      this.loading.set(true);
-      this.task.set(null);
-      try {
-        const task = await this.tasksService.getTask(taskId);
+    toObservable(this.taskId)
+      .pipe(
+        filter(Boolean),
+        switchMap((taskId) => {
+          this.loading.set(true);
+          this.task.set(null);
+          return from(this.tasksService.getTask(taskId)).pipe(catchError(() => of(null)));
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe((task) => {
         this.task.set(task);
-      } catch {
-        this.task.set(null);
-      } finally {
         this.loading.set(false);
-      }
+        if (!task) this.router.navigate(['/lists']);
+      });
+
+    const tasks$ = toObservable(this.tasksService.tasks).pipe(
+      filter(() => !this.loading()),
+      share(),
+    );
+
+    tasks$.pipe(takeUntilDestroyed()).subscribe((tasks) => {
+      const found = tasks.find((t) => t.id === this.taskId());
+      if (found) this.task.set(found);
     });
+
+    tasks$
+      .pipe(
+        debounceTime(500),
+        filter((tasks) => !tasks.find((t) => t.id === this.taskId())),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        const task = this.task();
+        this.router.navigate(task ? ['/lists', task.listId] : ['/']);
+      });
   }
 
   protected async toggleComplete(): Promise<void> {
@@ -47,14 +72,23 @@ export class TaskDetailPageComponent {
 
     const updated = { ...task, completed: !task.completed };
     this.task.set(updated);
-    await this.tasksService.updateTask(task.id, { completed: updated.completed });
+    try {
+      await this.tasksService.updateTask(task.id, { completed: updated.completed });
+    } catch (err) {
+      this.task.set(task);
+      console.error('[TaskDetailPage] toggleComplete error:', err);
+    }
   }
 
   protected async deleteTask(): Promise<void> {
     const task = this.task();
     if (!task) return;
 
-    await this.tasksService.deleteTask(task.id);
-    await this.router.navigate(['/lists', task.listId]);
+    try {
+      await this.tasksService.deleteTask(task.id);
+      await this.router.navigate(['/lists', task.listId]);
+    } catch (err) {
+      console.error('[TaskDetailPage] deleteTask error:', err);
+    }
   }
 }

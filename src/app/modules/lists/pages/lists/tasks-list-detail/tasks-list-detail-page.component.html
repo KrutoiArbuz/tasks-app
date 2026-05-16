@@ -1,7 +1,15 @@
 <div>
   <h2>Задачи списка</h2>
 
-  @for (task of tasks(); track task.id) {
+  <input
+    #searchInput
+    type="search"
+    placeholder="Поиск задач..."
+    [value]="searchQuery()"
+    (input)="searchQuery.set(searchInput.value)"
+  />
+
+  @for (task of displayedTasks(); track task.id) {
     <app-task-card
       [task]="task"
       (taskClick)="openTask(task.id)"

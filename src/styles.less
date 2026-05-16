@@ -1,1 +1,109 @@
-/* You can add global styles to this file, and also import other style files */
+@accent: #ff6633;
+@accent-hover: #e85522;
+@accent-pressed: #cc4a1e;
+@accent-soft-l: rgba(255, 102, 51, 0.12);
+@accent-soft-d: rgba(255, 102, 51, 0.2);
+
+:root {
+  --accent: @accent;
+  --accent-hover: @accent-hover;
+  --accent-soft: @accent-soft-l;
+
+
+  --bg: #f8f9fb;
+  --bg-elev: #ffffff;
+  --bg-sunk: #f2f4f8;
+
+  --text-1: #0e1116;
+  --text-2: #525861;
+  --text-3: #8c929c;
+
+  --border: #e5e8ee;
+  --border-strong: #cfd3db;
+
+  --danger: #dd3d3d;
+  --warn: #e89a00;
+  --success: #3fb68b;
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-sm: 0 1px 2px rgba(15, 22, 36, 0.04), 0 1px 1px rgba(15, 22, 36, 0.03);
+  --shadow: 0 4px 16px rgba(15, 22, 36, 0.06), 0 2px 4px rgba(15, 22, 36, 0.04);
+  --shadow-lg: 0 12px 40px rgba(15, 22, 36, 0.1), 0 4px 12px rgba(15, 22, 36, 0.05);
+
+  --space: 1rem;
+  --row-h: 44px;
+
+  --tui-background-accent-1: @accent;
+  --tui-background-accent-1-hover: @accent-hover;
+  --tui-background-accent-1-pressed: @accent-pressed;
+
+  --tui-background-accent-2: @accent;
+  --tui-background-accent-2-hover: @accent-hover;
+  --tui-background-accent-2-pressed: @accent-pressed;
+
+  --tui-text-action: @accent-hover;
+  --tui-text-action-hover: @accent-pressed;
+  --tui-text-action-pressed: @accent-pressed;
+
+  --tui-background-base: var(--bg);
+  --tui-background-base-alt: var(--bg-sunk);
+  --tui-background-elevation-1: var(--bg-elev);
+  --tui-background-elevation-2: var(--bg-elev);
+}
+
+[tuiTheme='dark'] {
+  --accent-soft: @accent-soft-d;
+
+  --bg: #0f1216;
+  --bg-elev: #181c22;
+  --bg-sunk: #14171c;
+
+  --text-1: #eceef2;
+  --text-2: #a7aeba;
+  --text-3: #6c7380;
+
+  --border: #262b33;
+  --border-strong: #353b45;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+
+  --tui-background-base: var(--bg);
+  --tui-background-base-alt: var(--bg-sunk);
+  --tui-background-elevation-1: var(--bg-elev);
+  --tui-background-elevation-2: var(--bg-elev);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text-1);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.muted {
+  color: var(--text-2);
+}
+.small {
+  font-size: 12px;
+}

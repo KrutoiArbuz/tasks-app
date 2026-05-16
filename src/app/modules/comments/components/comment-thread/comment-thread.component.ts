@@ -1,6 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { switchMap } from 'rxjs';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { CommentsService } from '../../services/comments/comments.service';
 import { Comment } from '../../models/comment.model';
 import { CommentItemComponent } from '../comment-item/comment-item.component';
@@ -18,12 +16,23 @@ export class CommentThreadComponent {
 
   readonly taskId = input.required<string>();
 
-  protected readonly comments = toSignal(
-    toObservable(this.taskId).pipe(switchMap((id) => this.commentsService.subscribeToComments(id))),
-    { initialValue: new Array<Comment>() },
+  protected readonly comments = computed<Comment[]>(
+    () => this.commentsService.byTaskId().get(this.taskId()) ?? [],
   );
 
+  constructor() {
+    effect((onCleanup) => {
+      const taskId = this.taskId();
+      this.commentsService.loadComments(taskId);
+      onCleanup(() => this.commentsService.unloadComments(taskId));
+    });
+  }
+
   protected async deleteComment(commentId: string): Promise<void> {
-    await this.commentsService.deleteComment(this.taskId(), commentId);
+    try {
+      await this.commentsService.deleteComment(this.taskId(), commentId);
+    } catch (err) {
+      console.error('[CommentThread] deleteComment error:', err);
+    }
   }
 }

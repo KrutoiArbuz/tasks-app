@@ -13,7 +13,7 @@ import { UiService } from '../../../core/services/ui/ui.service';
 export class HeaderComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  protected readonly ui = inject(UiService);
+  private readonly ui = inject(UiService);
 
   protected readonly user = this.auth.currentUser;
   protected readonly userTheme = this.ui.userTheme;

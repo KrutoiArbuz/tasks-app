@@ -2,13 +2,27 @@
   <nav>
     <section>
       <h3>Мои списки</h3>
-      @for (list of lists(); track list.id) {
+
+      <input
+        #listSearch
+        type="search"
+        placeholder="Поиск списков..."
+        [value]="listSearchQuery()"
+        (input)="listSearchQuery.set(listSearch.value)"
+      />
+
+      @for (list of filteredLists(); track list.id) {
         <a [routerLink]="['/lists', list.id]" routerLinkActive="active">
           {{ list.title }}
         </a>
+        <button type="button" (click)="sharingListId.set(list.id)">Поделиться</button>
         <button type="button" (click)="deleteList(list.id)">Удалить</button>
       }
       <button type="button" (click)="createList()">+ Новый список</button>
+
+      @if (sharingListId()) {
+        <app-share-dialog [listId]="sharingListId()" (dialogClose)="sharingListId.set(null)" />
+      }
     </section>
 
     <section>

@@ -16,7 +16,7 @@ export class TaskEditorComponent {
   readonly save = output<TaskFormValue>();
   readonly editorCancel = output<void>();
 
-  readonly form = new FormGroup({
+  protected readonly form = new FormGroup({
     title: new FormControl<string>('', {
       nonNullable: true,
       validators: [Validators.required],

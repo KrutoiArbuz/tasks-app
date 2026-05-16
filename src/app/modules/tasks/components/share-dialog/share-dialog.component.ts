@@ -18,11 +18,11 @@ export class ShareDialogComponent {
   readonly listId = input<string | null>(null);
   readonly dialogClose = output<void>();
 
-  readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
-  readonly success = signal(false);
+  protected readonly loading = signal(false);
+  protected readonly error = signal<string | null>(null);
+  protected readonly success = signal(false);
 
-  readonly form = new FormGroup({
+  protected readonly form = new FormGroup({
     email: new FormControl<string>('', {
       nonNullable: true,
       validators: [Validators.required, Validators.email],
@@ -55,7 +55,9 @@ export class ShareDialogComponent {
       this.success.set(true);
       this.form.reset();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'Ошибка');
+      this.error.set(
+        err instanceof Error ? err.message : 'Не удалось поделиться. Попробуйте ещё раз.',
+      );
     } finally {
       this.loading.set(false);
     }

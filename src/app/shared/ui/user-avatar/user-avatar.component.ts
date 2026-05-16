@@ -11,7 +11,7 @@ export class UserAvatarComponent {
   readonly photoURL = input<string>('');
   readonly displayName = input<string>('');
 
-  readonly initials = computed(() => {
+  protected readonly initials = computed(() => {
     const rawName = this.displayName().trim();
 
     if (!rawName) {

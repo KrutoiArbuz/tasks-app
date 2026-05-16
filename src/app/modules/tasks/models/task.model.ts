@@ -1,4 +1,4 @@
-import { Timestamp } from 'firebase/firestore';
+import { Timestamp } from '@angular/fire/firestore';
 
 export interface Task {
   id: string;
@@ -20,7 +20,4 @@ export interface TaskFormValue {
   deadline: Date | null;
 }
 
-export type TaskCreateInput = Pick<
-  Task,
-  'listId' | 'ownerId' | 'title' | 'description' | 'deadline'
->;
+export type TaskCreateInput = Pick<Task, 'listId' | 'title' | 'description' | 'deadline'>;

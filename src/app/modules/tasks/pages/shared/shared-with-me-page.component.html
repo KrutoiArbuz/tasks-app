@@ -7,7 +7,12 @@
     <h2 class="page__subtitle">Списки</h2>
     <div class="page__list">
       @for (list of lists(); track list.id) {
-        <app-list-item [list]="list" (itemSelect)="openList(list.id)" />
+        <app-list-item
+          [list]="list"
+          (itemSelect)="openList(list.id)"
+          (itemShare)="shareList(list)"
+          (itemDelete)="deleteList(list)"
+        />
       } @empty {
         <p class="page__empty">Нет списков, которыми с вами поделились</p>
       }
@@ -22,6 +27,8 @@
           [task]="task"
           (taskClick)="openTask(task.id)"
           (taskComplete)="toggleComplete(task)"
+          (taskShare)="shareTask(task)"
+          (taskDelete)="deleteTask(task)"
         />
       } @empty {
         <p class="page__empty">Нет задач, которыми с вами поделились</p>

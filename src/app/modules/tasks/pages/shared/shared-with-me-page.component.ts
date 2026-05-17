@@ -1,10 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TasksService } from '../../services/tasks/tasks.service';
 import { ListsService } from '../../../lists/services/lists/lists.service';
 import { Task } from '../../models/task.model';
+import { List } from '../../../lists/models/list.model';
 import { TaskCardComponent } from '../../../../shared/ui/task-card/task-card.component';
 import { ListItemComponent } from '../../../../shared/ui/list-item/list-item.component';
+import { DialogService } from '../../../../core/services/dialog/dialog.service';
+import { ToastService } from '../../../../core/services/toast/toast.service';
 
 @Component({
   selector: 'app-shared-with-me-page',
@@ -17,6 +21,9 @@ export class SharedWithMePageComponent {
   private readonly tasksService = inject(TasksService);
   private readonly listsService = inject(ListsService);
   private readonly router = inject(Router);
+  private readonly dialogs = inject(DialogService);
+  private readonly toasts = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly tasks = this.tasksService.sharedTasks;
   protected readonly lists = this.listsService.sharedLists;
@@ -24,8 +31,8 @@ export class SharedWithMePageComponent {
   protected async toggleComplete(task: Task): Promise<void> {
     try {
       await this.tasksService.updateTask(task.id, { completed: !task.completed });
-    } catch (err) {
-      console.error('[SharedWithMePage] toggleComplete error:', err);
+    } catch {
+      this.toasts.error('Не удалось обновить задачу');
     }
   }
 
@@ -35,5 +42,57 @@ export class SharedWithMePageComponent {
 
   protected openList(listId: string): void {
     this.router.navigate(['/lists', listId]);
+  }
+
+  protected shareTask(task: Task): void {
+    this.dialogs
+      .shareTask(task.id, task.title)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
+  }
+
+  protected deleteTask(task: Task): void {
+    this.dialogs
+      .confirm({
+        title: 'Удалить задачу?',
+        message: `Задача <b>«${task.title}»</b> будет удалена без возможности восстановления.`,
+        confirmText: 'Удалить',
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(async (confirmed) => {
+        if (!confirmed) return;
+        try {
+          await this.tasksService.deleteTask(task.id);
+          this.toasts.success('Задача удалена');
+        } catch {
+          this.toasts.error('Не удалось удалить задачу');
+        }
+      });
+  }
+
+  protected shareList(list: List): void {
+    this.dialogs
+      .shareList(list.id, list.title)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
+  }
+
+  protected deleteList(list: List): void {
+    this.dialogs
+      .confirm({
+        title: 'Удалить список?',
+        message: `Список <b>«${list.title}»</b> и все его задачи будут удалены без возможности восстановления.`,
+        confirmText: 'Удалить',
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(async (confirmed) => {
+        if (!confirmed) return;
+        try {
+          await this.listsService.deleteList(list.id);
+          this.toasts.success('Список удалён');
+        } catch {
+          this.toasts.error('Не удалось удалить список');
+        }
+      });
   }
 }

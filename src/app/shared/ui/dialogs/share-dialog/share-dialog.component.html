@@ -1,0 +1,61 @@
+<div class="share">
+  <div class="share__invite">
+    <span class="share__section-label">Пригласить по почте</span>
+    <div class="share__invite-row">
+      <tui-textfield class="share__input">
+        <label tuiLabel for="share-email">Email</label>
+        <input
+          id="share-email"
+          tuiInput
+          tuiAutoFocus
+          type="email"
+          placeholder="email@example.com"
+          [formControl]="emailControl"
+        />
+      </tui-textfield>
+      <button
+        tuiButton
+        type="button"
+        appearance="primary"
+        size="m"
+        [disabled]="loading() || emailControl.invalid"
+        (click)="invite()"
+      >
+        Отправить
+      </button>
+    </div>
+    <tui-error [error]="controlError(emailControl)" />
+    @if (error()) {
+      <p class="share__error">{{ error() }}</p>
+    }
+    @if (success()) {
+      <p class="share__success">Приглашение отправлено</p>
+    }
+  </div>
+
+  <div class="share__members">
+    <span class="share__section-label">Участники ({{ members().length }})</span>
+    <div class="share__members-list">
+      @for (m of members(); track m.uid) {
+        <div class="share__member">
+          <app-user-avatar [photoURL]="m.photoURL" [displayName]="m.displayName" [size]="'s'" />
+          <div class="share__member-info">
+            <div class="share__member-name">{{ m.displayName }}</div>
+            @if (m.email && !m.isMe) {
+              <div class="share__member-email">{{ m.email }}</div>
+            }
+          </div>
+          @if (m.isOwner) {
+            <span class="share__role">Владелец</span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <footer class="share__footer">
+    <button tuiButton type="button" appearance="secondary" size="m" (click)="close()">
+      Готово
+    </button>
+  </footer>
+</div>

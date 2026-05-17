@@ -1,0 +1,43 @@
+:host {
+  display: block;
+}
+
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover {
+    background: var(--tui-background-neutral-1-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tui-text-action);
+    outline-offset: -2px;
+  }
+
+  &__color-dot {
+    flex-shrink: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+  }
+
+  &__title {
+    flex: 1;
+    font-size: 0.875rem;
+    color: var(--tui-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__menu-btn {
+    flex-shrink: 0;
+  }
+}

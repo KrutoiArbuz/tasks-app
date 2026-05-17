@@ -67,14 +67,14 @@ describe('CommentItemComponent', () => {
   });
 
   describe('authorLabel', () => {
-    it('should display "Вы" when user is owner', async () => {
+    it('should hide author name when user is owner', async () => {
       await setup('author-1', 'author-1');
-      expect(fixture.debugElement.query(By.css('span')).nativeElement.textContent).toBe('Вы');
+      expect(fixture.debugElement.query(By.css('.comment__author'))).toBeNull();
     });
 
-    it('should display "Пользователь" when user is not owner', async () => {
+    it('should display author name when user is not owner', async () => {
       await setup('other-user', 'author-1');
-      expect(fixture.debugElement.query(By.css('span')).nativeElement.textContent).toBe(
+      expect(fixture.debugElement.query(By.css('.comment__author')).nativeElement.textContent).toBe(
         'Пользователь',
       );
     });

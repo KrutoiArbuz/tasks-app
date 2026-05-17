@@ -6,22 +6,36 @@ import {
   signInWithPopup,
   signOut,
 } from '@angular/fire/auth';
+import { Firestore } from '@angular/fire/firestore';
 import { AuthService } from './auth.service';
+import { UsersService } from '../users/users.service';
 
-jest.mock('@angular/fire/auth', () => ({
-  ...jest.requireActual('@angular/fire/auth'),
-  authState: jest.fn(() => ({
-    pipe: jest.fn(() => ({ subscribe: jest.fn(() => ({ unsubscribe: jest.fn() })) })),
-  })),
-  signInWithEmailAndPassword: jest.fn(),
-  createUserWithEmailAndPassword: jest.fn(),
-  signInWithPopup: jest.fn(),
-  signOut: jest.fn(),
-}));
+jest.mock('@angular/fire/auth', () => {
+  const actual = jest.requireActual('@angular/fire/auth');
+  return {
+    ...actual,
+    user: jest.fn(() => ({
+      pipe: jest.fn(() => ({
+        subscribe: jest.fn(() => ({ unsubscribe: jest.fn() })),
+      })),
+    })),
+    authState: jest.fn(() => ({
+      pipe: jest.fn(() => ({ subscribe: jest.fn(() => ({ unsubscribe: jest.fn() })) })),
+    })),
+    signInWithEmailAndPassword: jest.fn(),
+    createUserWithEmailAndPassword: jest.fn(),
+    signInWithPopup: jest.fn(),
+    signOut: jest.fn(),
+    updateProfile: jest.fn().mockResolvedValue(undefined),
+    deleteUser: jest.fn().mockResolvedValue(undefined),
+    GoogleAuthProvider: jest.fn(() => ({})),
+  };
+});
 
 const authStub = {
   onAuthStateChanged: jest.fn(() => jest.fn()),
   currentUser: null,
+  app: { name: 'test' },
 };
 
 const makeFirebaseUser = (uid = 'uid-1') => ({
@@ -36,8 +50,15 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    const userServiceMock = {
+      syncUserDoc: jest.fn().mockResolvedValue(undefined),
+    };
     TestBed.configureTestingModule({
-      providers: [{ provide: Auth, useValue: authStub }],
+      providers: [
+        { provide: Auth, useValue: authStub },
+        { provide: Firestore, useValue: {} as unknown as Firestore },
+        { provide: UsersService, useValue: userServiceMock },
+      ],
     });
     service = TestBed.inject(AuthService);
   });
@@ -64,10 +85,12 @@ describe('AuthService', () => {
 
   describe('signUp', () => {
     it('should return mapped user on success', async () => {
+      const firebaseUser = makeFirebaseUser('uid-new');
       (createUserWithEmailAndPassword as jest.Mock).mockResolvedValue({
-        user: makeFirebaseUser('uid-new'),
+        user: { ...firebaseUser, reload: jest.fn().mockResolvedValue(undefined) },
       });
-      const user = await service.signUp('new@b.com', 'pass123');
+      authStub.currentUser = firebaseUser;
+      const user = await service.signUp('new@b.com', 'pass123', 'New User');
       expect(user.uid).toBe('uid-new');
     });
   });

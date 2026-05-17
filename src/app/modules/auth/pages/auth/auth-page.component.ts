@@ -7,7 +7,7 @@ import { AuthMode } from '../../models/auth-mode';
   selector: 'app-auth-page',
   imports: [AuthFormComponent],
   templateUrl: './auth-page.component.html',
-  styleUrl: './auth-page.component.scss',
+  styleUrl: './auth-page.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthPageComponent {

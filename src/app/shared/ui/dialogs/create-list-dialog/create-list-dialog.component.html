@@ -1,0 +1,37 @@
+<form class="create-list" [formGroup]="form" (ngSubmit)="submit()">
+  <tui-textfield>
+    <label tuiLabel for="create-list-title">Название</label>
+    <input
+      id="create-list-title"
+      tuiInput
+      tuiAutoFocus
+      formControlName="title"
+      placeholder="Например, Работа"
+    />
+  </tui-textfield>
+
+  <div class="create-list__colors-wrap">
+    <span class="create-list__label">Цвет</span>
+    <div class="create-list__colors">
+      @for (c of colors; track c) {
+        <button
+          type="button"
+          class="create-list__swatch"
+          [class.create-list__swatch_active]="selectedColor() === c"
+          [style.background]="c"
+          [attr.aria-label]="'Выбрать цвет ' + c"
+          (click)="selectColor(c)"
+        ></button>
+      }
+    </div>
+  </div>
+
+  <footer class="create-list__footer">
+    <button tuiButton type="button" appearance="secondary" size="m" (click)="cancel()">
+      Отмена
+    </button>
+    <button tuiButton type="submit" appearance="primary" size="m" [disabled]="form.invalid">
+      Создать
+    </button>
+  </footer>
+</form>

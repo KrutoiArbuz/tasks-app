@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SettingsPageComponent } from './settings-page.component';
 import { Auth } from '@angular/fire/auth';
+import { provideRouter } from '@angular/router';
+import { Firestore } from '@angular/fire/firestore';
 
 describe('SettingsPageComponent', () => {
   let component: SettingsPageComponent;
@@ -10,7 +12,11 @@ describe('SettingsPageComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SettingsPageComponent],
-      providers: [{ provide: Auth, useValue: {} }],
+      providers: [
+        provideRouter([]),
+        { provide: Auth, useValue: {} },
+        { provide: Firestore, useValue: {} as unknown as Firestore },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SettingsPageComponent);

@@ -7,7 +7,7 @@ import { DeadlinePickerComponent } from '../deadline-picker/deadline-picker.comp
   selector: 'app-task-editor',
   imports: [ReactiveFormsModule, DeadlinePickerComponent],
   templateUrl: './task-editor.component.html',
-  styleUrl: './task-editor.component.scss',
+  styleUrl: './task-editor.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskEditorComponent {
@@ -16,7 +16,7 @@ export class TaskEditorComponent {
   readonly save = output<TaskFormValue>();
   readonly editorCancel = output<void>();
 
-  readonly form = new FormGroup({
+  protected readonly form = new FormGroup({
     title: new FormControl<string>('', {
       nonNullable: true,
       validators: [Validators.required],

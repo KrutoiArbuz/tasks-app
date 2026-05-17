@@ -12,7 +12,7 @@ export async function sendEmail(
       Authorization: `Bearer ${env.RESEND_API_KEY}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ from: 'noreply@tasks-app.com', to: [to], subject, html }),
+    body: JSON.stringify({ from: 'onboarding@resend.dev', to: [to], subject, html }),
   });
 
   if (!res.ok) {

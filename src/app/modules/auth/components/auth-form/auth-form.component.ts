@@ -9,14 +9,36 @@ import {
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import {
+  TuiButton,
+  TuiError,
+  TuiInput,
+  TuiLabel,
+  TuiNotification,
+  TuiTextfield,
+} from '@taiga-ui/core';
+import { TuiCardLarge, TuiHeader } from '@taiga-ui/layout';
 import { AuthService } from '../../services/auth/auth.service';
 import { AuthMode } from '../../models/auth-mode';
+import { mapFirebaseError } from '../../../../shared/utils/firebase-errors';
+import { getControlError } from '../../../../shared/utils/form-errors';
 
 @Component({
   selector: 'app-auth-form',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TuiButton,
+    TuiCardLarge,
+    TuiError,
+    TuiHeader,
+    TuiInput,
+    TuiLabel,
+    TuiNotification,
+    TuiTextfield,
+  ],
   templateUrl: './auth-form.component.html',
-  styleUrl: './auth-form.component.scss',
+  styleUrl: './auth-form.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthFormComponent {
@@ -25,10 +47,11 @@ export class AuthFormComponent {
   readonly mode = input<AuthMode>('login');
   readonly success = output<void>();
 
-  readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
+  protected readonly loading = signal(false);
+  protected readonly error = signal<string | null>(null);
+  protected readonly controlError = getControlError;
 
-  readonly form = new FormGroup({
+  protected readonly form = new FormGroup({
     displayName: new FormControl<string>('', { nonNullable: true }),
 
     email: new FormControl<string>('', {
@@ -63,8 +86,11 @@ export class AuthFormComponent {
     });
   }
 
-  async submit(): Promise<void> {
-    if (this.form.invalid) return;
+  protected async submit(): Promise<void> {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     const { email, password, displayName, repeatPassword } = this.form.getRawValue();
     if (this.mode() === 'register' && password !== repeatPassword) {
       this.error.set('Пароли не совпадают');
@@ -77,7 +103,7 @@ export class AuthFormComponent {
     );
   }
 
-  async signInWithGoogle(): Promise<void> {
+  protected async signInWithGoogle(): Promise<void> {
     await this.runAuth(() => this.auth.signInWithGoogle());
   }
 
@@ -89,7 +115,7 @@ export class AuthFormComponent {
       await fn();
       this.success.emit();
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'Неизвестная ошибка');
+      this.error.set(mapFirebaseError(err));
     } finally {
       this.loading.set(false);
     }

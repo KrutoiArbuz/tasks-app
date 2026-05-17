@@ -1,0 +1,38 @@
+<section class="page">
+  <header class="page__header">
+    <h1 class="page__title">Доступно мне</h1>
+  </header>
+
+  <div class="page__section">
+    <h2 class="page__subtitle">Списки</h2>
+    <div class="page__list">
+      @for (list of lists(); track list.id) {
+        <app-list-item
+          [list]="list"
+          (itemSelect)="openList(list.id)"
+          (itemShare)="shareList(list)"
+          (itemDelete)="deleteList(list)"
+        />
+      } @empty {
+        <p class="page__empty">Нет списков, которыми с вами поделились</p>
+      }
+    </div>
+  </div>
+
+  <div class="page__section">
+    <h2 class="page__subtitle">Задачи</h2>
+    <div class="page__list">
+      @for (task of tasks(); track task.id) {
+        <app-task-card
+          [task]="task"
+          (taskClick)="openTask(task.id)"
+          (taskComplete)="toggleComplete(task)"
+          (taskShare)="shareTask(task)"
+          (taskDelete)="deleteTask(task)"
+        />
+      } @empty {
+        <p class="page__empty">Нет задач, которыми с вами поделились</p>
+      }
+    </div>
+  </div>
+</section>

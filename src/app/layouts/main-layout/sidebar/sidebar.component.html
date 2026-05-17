@@ -1,19 +1,49 @@
-@if (ui.sidebarOpen()) {
-  <nav>
-    <section>
-      <h3>Мои списки</h3>
-      @for (list of lists(); track list.id) {
-        <a [routerLink]="['/lists', list.id]" routerLinkActive="active">
-          {{ list.title }}
-        </a>
-        <button type="button" (click)="deleteList(list.id)">Удалить</button>
-      }
-      <button type="button" (click)="createList()">+ Новый список</button>
+<aside class="sidebar">
+  <div class="sidebar__scroll">
+    <section class="sidebar__section">
+      <a
+        class="sidebar__nav-link"
+        routerLinkActive="sidebar__nav-link_active"
+        (click)="closeOnMobile()"
+        routerLink="/shared"
+      >
+        <tui-icon
+          icon="@tui.users"
+          class="sidebar__task-icon"
+          style="color: var(--tui-text-tertiary)"
+        />
+        <span class="sidebar__nav-text">Доступно мне</span>
+      </a>
     </section>
 
-    <section>
-      <a routerLink="/shared" routerLinkActive="active">Доступные мне</a>
-      <a routerLink="/settings" routerLinkActive="active">Настройки</a>
+    <section class="sidebar__section">
+      <h3 class="sidebar__section-title">Мои списки</h3>
+      @for (list of myLists(); track list.id) {
+        <a
+          class="sidebar__nav-link"
+          routerLinkActive="sidebar__nav-link_active"
+          [routerLink]="['/lists', list.id]"
+          (click)="closeOnMobile()"
+        >
+          <span class="sidebar__dot" [style.background]="list.color"></span>
+          <span class="sidebar__nav-text">{{ list.title }}</span>
+          <span tuiBadge appearance="neutral" size="s">{{ activeCounts().get(list.id) || 0 }}</span>
+        </a>
+      }
     </section>
-  </nav>
-}
+  </div>
+
+  <div class="sidebar__footer">
+    <button
+      tuiButton
+      type="button"
+      appearance="secondary"
+      size="s"
+      iconStart="@tui.plus"
+      class="sidebar__create"
+      (click)="createList()"
+    >
+      Создать список
+    </button>
+  </div>
+</aside>

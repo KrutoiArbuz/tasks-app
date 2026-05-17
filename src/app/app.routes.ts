@@ -38,8 +38,8 @@ export const routes: Routes = [
       {
         path: 'shared',
         loadComponent: () =>
-          import('./modules/tasks/pages/shared/shared-tasks-page.component').then(
-            (m) => m.SharedTasksPageComponent,
+          import('./modules/tasks/pages/shared/shared-with-me-page.component').then(
+            (m) => m.SharedWithMePageComponent,
           ),
       },
       {

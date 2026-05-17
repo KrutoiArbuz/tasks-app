@@ -1,27 +1,96 @@
-<form [formGroup]="form" (ngSubmit)="submit()">
-  @if (mode() === 'register') {
-    <input formControlName="displayName" placeholder="Имя пользователя" />
-  }
+<div class="auth-card" tuiCardLarge>
+  <header tuiHeader>
+    <h2 tuiTitle>
+      {{ mode() === 'login' ? 'Tasks' : 'Создать аккаунт' }}
+      <span tuiSubtitle>
+        {{ mode() === 'login' ? 'Войдите, чтобы продолжить' : 'Бесплатно — займёт меньше минуты' }}
+      </span>
+    </h2>
+  </header>
 
-  <input formControlName="email" type="email" placeholder="Email" />
-  <input formControlName="password" type="password" placeholder="Пароль" />
-  @if (mode() === 'register') {
-    <input formControlName="repeatPassword" type="password" placeholder="Повторите пароль" />
-  }
+  <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+    @if (error()) {
+      <div tuiNotification appearance="negative" size="s">
+        {{ error() }}
+      </div>
+    }
 
-  @if (error()) {
-    <p>{{ error() }}</p>
-  }
+    @if (mode() === 'register') {
+      <tui-textfield>
+        <label tuiLabel for="auth-name">Имя</label>
+        <input id="auth-name" tuiInput formControlName="displayName" placeholder="Иван Петров" />
+      </tui-textfield>
+      <tui-error [error]="controlError(form.controls.displayName)" />
+    }
 
-  <button type="submit" [disabled]="loading() || form.invalid">
-    {{ mode() === 'login' ? 'Войти' : 'Зарегистрироваться' }}
-  </button>
+    <tui-textfield>
+      <label tuiLabel for="auth-email">Почта</label>
+      <input
+        id="auth-email"
+        tuiInput
+        formControlName="email"
+        type="email"
+        placeholder="you@example.com"
+      />
+    </tui-textfield>
+    <tui-error [error]="controlError(form.controls.email)" />
 
-  <button type="button" (click)="signInWithGoogle()" [disabled]="loading()">Google</button>
+    <tui-textfield>
+      <label tuiLabel for="auth-password">Пароль</label>
+      <input
+        id="auth-password"
+        tuiInput
+        formControlName="password"
+        type="password"
+        [placeholder]="mode() === 'register' ? 'Минимум 6 символов' : '••••••••'"
+      />
+    </tui-textfield>
+    <tui-error [error]="controlError(form.controls.password)" />
 
-  @if (mode() === 'login') {
-    <a routerLink="/register">Создать аккаунт</a>
-  } @else {
-    <a routerLink="/login">Уже есть аккаунт</a>
-  }
-</form>
+    @if (mode() === 'register') {
+      <tui-textfield>
+        <label tuiLabel for="auth-repeat-password">Подтвердите пароль</label>
+        <input
+          id="auth-repeat-password"
+          tuiInput
+          formControlName="repeatPassword"
+          type="password"
+          placeholder="Ещё раз"
+        />
+      </tui-textfield>
+      <tui-error [error]="controlError(form.controls.repeatPassword)" />
+    }
+
+    <button
+      tuiButton
+      type="submit"
+      size="l"
+      class="auth-form__submit"
+      [disabled]="loading() || form.invalid"
+    >
+      {{ mode() === 'login' ? 'Войти' : 'Создать аккаунт' }}
+    </button>
+
+    <div class="auth-divider"><span>или</span></div>
+
+    <button
+      tuiButton
+      type="button"
+      size="l"
+      appearance="secondary"
+      class="auth-form__submit"
+      [disabled]="loading()"
+      (click)="signInWithGoogle()"
+    >
+      Войти через Google
+    </button>
+
+    <p class="auth-foot">
+      @if (mode() === 'login') {
+        Нет аккаунта? <a routerLink="/register">Зарегистрироваться</a>
+      } @else {
+        Уже есть аккаунт? <a routerLink="/login">Войти</a>
+      }
+    </p>
+  </form>
+</div>

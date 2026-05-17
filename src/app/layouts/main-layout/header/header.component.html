@@ -1,18 +1,38 @@
-<header>
-  <button type="button" (click)="toggleSidebar()" aria-label="Открыть/закрыть меню">Меню</button>
-  <span>{{ user()?.displayName }}</span>
-  <button type="button" (click)="toggleTheme()" aria-label="Переключить тему оформления">
-    @switch (userTheme()) {
-      @case ('light') {
-        Светлая
-      }
-      @case ('dark') {
-        Тёмная
-      }
-      @default {
-        Системная
-      }
-    }
+<header class="header">
+  <button
+    tuiIconButton
+    type="button"
+    appearance="flat"
+    size="s"
+    iconStart="@tui.menu"
+    aria-label="Открыть/закрыть меню"
+    (click)="toggleSidebar()"
+  >
+    Меню
   </button>
-  <button type="button" (click)="signOut()">Выйти</button>
+
+  <span class="header__logo">
+    <span class="header__logo-text">Tasks</span>
+  </span>
+
+  <div class="header__spacer"></div>
+
+  <button
+    tuiIconButton
+    type="button"
+    appearance="flat"
+    size="s"
+    [iconStart]="themeIcon()"
+    aria-label="Переключить тему"
+    (click)="toggleTheme()"
+  >
+    Тема
+  </button>
+
+  <a routerLink="/settings" aria-label="Настройки профиля" class="header__avatar">
+    <app-user-avatar
+      [photoURL]="user()?.photoURL || ''"
+      [displayName]="user()?.displayName || user()?.email || ''"
+    />
+  </a>
 </header>

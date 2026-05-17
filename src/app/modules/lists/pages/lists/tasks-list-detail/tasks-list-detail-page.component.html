@@ -1,20 +1,97 @@
-<div>
-  <h2>Задачи списка</h2>
+<section class="page">
+  <header class="page__header">
+    <div class="page__title-row">
+      <h1 class="page__title">{{ list()?.title ?? 'Список' }}</h1>
 
-  @for (task of tasks(); track task.id) {
-    <app-task-card
-      [task]="task"
-      (taskClick)="openTask(task.id)"
-      (taskComplete)="toggleComplete(task)"
-      (taskDelete)="deleteTask(task.id)"
-    />
-  } @empty {
-    <p>Нет задач. Создайте первую!</p>
-  }
+      <button
+        tuiIconButton
+        type="button"
+        appearance="flat"
+        size="s"
+        iconStart="@tui.ellipsis"
+        aria-label="Меню списка"
+        class="page__menu-btn"
+        [tuiDropdown]="listMenu"
+        [(tuiDropdownOpen)]="menuOpen"
+      >
+        Меню
+      </button>
 
-  @if (showEditor()) {
-    <app-task-editor (save)="createTask($event)" (editorCancel)="showEditor.set(false)" />
+      <ng-template #listMenu>
+        <tui-data-list>
+          <button tuiOption type="button" (click)="onShareList()">Поделиться</button>
+          <button tuiOption type="button" (click)="onDeleteList()">Удалить</button>
+        </tui-data-list>
+      </ng-template>
+    </div>
+
+    @if (members().length) {
+      <div class="page__members">
+        <span class="page__members-label">Участники:</span>
+        <tui-avatar-stack class="page__avatars" direction="start">
+          @for (m of members() | slice: 0 : 3; track m.uid) {
+            <app-user-avatar
+              [photoURL]="m?.photoURL || ''"
+              [displayName]="m?.name || ''"
+              [size]="'s'"
+            />
+          }
+          @if (members().length > 3) {
+            <div tuiAvatar size="s" [round]="true">+{{ members().length - 3 }}</div>
+          }
+        </tui-avatar-stack>
+        <span class="page__members-names">
+          {{ membersNamesLine() }}
+        </span>
+      </div>
+    }
+  </header>
+
+  <tui-textfield iconStart="@tui.search" class="page__search">
+    <input tuiInput type="search" placeholder="Поиск задач..." [formControl]="searchControl" />
+  </tui-textfield>
+
+  @if (loading()) {
+    <tui-loader class="page__loader" />
   } @else {
-    <button (click)="showEditor.set(true)">+ Задача</button>
+    <div class="page__tasks">
+      @for (task of displayedTasks(); track task.id) {
+        <app-task-card
+          [task]="task"
+          (taskClick)="openTask(task.id)"
+          (taskComplete)="toggleComplete(task)"
+          (taskDelete)="deleteTask(task.id)"
+          (taskShare)="shareTask(task.id)"
+        />
+      } @empty {
+        <p class="page__empty">Нет задач. Создайте первую!</p>
+      }
+    </div>
   }
-</div>
+
+  <button
+    tuiButton
+    type="button"
+    appearance="secondary"
+    size="s"
+    iconStart="@tui.plus"
+    class="page__add"
+    [disabled]="isSubmitting()"
+    (click)="createTask()"
+  >
+    Создать новую задачу
+  </button>
+
+  <button
+    tuiIconButton
+    type="button"
+    iconStart="@tui.plus"
+    size="l"
+    aria-label="Создать задачу"
+    class="page__fab"
+    [disabled]="isSubmitting()"
+    (click)="createTask()"
+  >
+    Создать
+  </button>
+</section>

@@ -1,7 +1,9 @@
 <app-header />
-<div [class.sidebar-open]="ui.sidebarOpen()">
-  <app-sidebar />
-  <main>
+<div class="layout-body">
+  @if (ui.sidebarOpen()) {
+    <app-sidebar />
+  }
+  <main class="layout-main">
     <router-outlet />
   </main>
 </div>

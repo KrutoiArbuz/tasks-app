@@ -1,0 +1,20 @@
+<div class="chat">
+  @if (closable()) {
+    <header class="chat__head">
+      <span class="chat__title">Обсуждение</span>
+      <button
+        tuiIconButton
+        type="button"
+        appearance="flat"
+        size="s"
+        iconStart="@tui.x"
+        aria-label="Закрыть"
+        (click)="closePanel.emit()"
+      >
+        Закрыть
+      </button>
+    </header>
+  }
+
+  <app-comment-thread [taskId]="taskId()" [showHeader]="!closable()" />
+</div>

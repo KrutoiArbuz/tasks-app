@@ -1,14 +1,43 @@
-<form [formGroup]="form" (ngSubmit)="save()">
-  <h2>Профиль</h2>
-  <input formControlName="displayName" placeholder="Имя" />
-  <input formControlName="photoURL" placeholder="URL фото" type="url" />
+<form [formGroup]="form" (ngSubmit)="save()" class="profile">
+  <h2 class="profile__title">Профиль</h2>
 
-  @if (error()) {
-    <p>{{ error() }}</p>
-  }
-  @if (saved()) {
-    <p>Сохранено</p>
-  }
+  <div class="profile__avatar-row">
+    <app-user-avatar
+      [photoURL]="form.controls.photoURL.value || user()?.photoURL || ''"
+      [displayName]="previewName()"
+      [size]="'l'"
+    />
+    <div class="profile__avatar-info">
+      <span class="profile__avatar-hint">URL фото (опционально)</span>
+      <tui-textfield class="profile__photo-field">
+        <input
+          tuiInput
+          formControlName="photoURL"
+          type="url"
+          placeholder="https://example.com/avatar.jpg"
+        />
+      </tui-textfield>
+    </div>
+  </div>
 
-  <button type="submit" [disabled]="loading() || form.invalid || form.pristine">Сохранить</button>
+  <tui-textfield>
+    <label tuiLabel for="profile-name">Имя</label>
+    <input id="profile-name" tuiInput formControlName="displayName" placeholder="Иван Петров" />
+  </tui-textfield>
+
+  <div class="profile__email">
+    <span class="profile__email-label">Email</span>
+    <span class="profile__email-value">{{ user()?.email }}</span>
+  </div>
+
+  <button
+    tuiButton
+    type="submit"
+    appearance="primary"
+    size="m"
+    class="profile__save"
+    [disabled]="loading() || form.invalid || form.pristine"
+  >
+    Сохранить
+  </button>
 </form>

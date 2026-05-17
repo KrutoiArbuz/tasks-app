@@ -1,26 +1,130 @@
-@if (task(); as t) {
-  <article>
-    <h1>{{ t.title }}</h1>
-    <p>{{ t.description }}</p>
+@if (loading()) {
+  <tui-loader class="page__loader" />
+} @else if (task()) {
+  @if (task(); as t) {
+    <section class="page">
+      <article class="page__task" [formGroup]="form">
+        <header class="page__head">
+          <input
+            tuiCheckbox
+            type="checkbox"
+            size="m"
+            class="page__check"
+            [ngModel]="t.completed"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="toggleComplete()"
+          />
+          <div class="page__title-wrap">
+            <tui-textfield tuiTextfieldSize="m">
+              <input tuiInput formControlName="title" placeholder="Без названия" />
+            </tui-textfield>
+            <tui-error [error]="controlError(form.controls.title)" />
+          </div>
 
-    <app-deadline-badge [deadline]="t.deadline" />
+          <button
+            tuiIconButton
+            type="button"
+            appearance="flat"
+            size="s"
+            iconStart="@tui.ellipsis"
+            aria-label="Меню задачи"
+            [tuiDropdown]="taskMenu"
+            [(tuiDropdownOpen)]="menuOpen"
+          >
+            Меню
+          </button>
 
-    <label>
-      <input type="checkbox" [checked]="t.completed" (change)="toggleComplete()" />
-      Выполнено
-    </label>
+          <ng-template #taskMenu>
+            <tui-data-list>
+              <button tuiOption type="button" (click)="onShare()">Поделиться</button>
+              <button tuiOption type="button" (click)="onDelete()">Удалить</button>
+            </tui-data-list>
+          </ng-template>
+        </header>
 
-    <button type="button" (click)="showShare.set(true)">Поделиться</button>
-    <button type="button" (click)="deleteTask()">Удалить</button>
+        <div class="page__meta">
+          @if (members().length) {
+            <div class="page__meta-row">
+              <span class="page__meta-label">Участники</span>
+              <div class="page__avatars">
+                @for (m of members(); track m.uid) {
+                  <app-user-avatar
+                    [photoURL]="m.photoURL"
+                    [displayName]="m.displayName"
+                    [size]="'xs'"
+                  />
+                }
+              </div>
+              <span class="page__meta-value">{{ membersNamesLine() }}</span>
+            </div>
+          }
 
-    @if (showShare()) {
-      <app-share-dialog [taskId]="t.id" (dialogClose)="showShare.set(false)" />
-    }
+          <div class="page__meta-row">
+            <span class="page__meta-label">Дедлайн</span>
+            <tui-textfield tuiTextfieldSize="m" class="page__deadline-field">
+              <input tuiInputDateTime formControlName="deadline" placeholder="Не задан" />
+              <tui-calendar *tuiDropdown />
+            </tui-textfield>
+          </div>
+        </div>
 
-    <app-comment-thread [taskId]="t.id" />
-  </article>
-} @else if (loading()) {
-  <p>Загрузка...</p>
-} @else {
-  <p>Задача не найдена</p>
+        <label tuiLabel class="page__description">
+          Описание
+          <tui-textfield tuiTextfieldSize="m">
+            <textarea
+              tuiTextarea
+              formControlName="description"
+              placeholder="Что нужно сделать?"
+              rows="6"
+            ></textarea>
+          </tui-textfield>
+        </label>
+
+        <footer class="page__footer">
+          <button
+            tuiButton
+            type="button"
+            appearance="primary"
+            size="m"
+            [disabled]="form.invalid || form.pristine || saving()"
+            (click)="save()"
+          >
+            Сохранить
+          </button>
+        </footer>
+      </article>
+
+      <aside class="page__chat page__chat_desktop">
+        <app-task-chat-panel [taskId]="t.id" />
+      </aside>
+
+      <button
+        tuiButton
+        type="button"
+        appearance="primary"
+        size="m"
+        iconStart="@tui.message-circle"
+        class="page__open-chat"
+        (click)="mobileChatOpen.set(true)"
+      >
+        Открыть комментарии
+      </button>
+
+      @if (mobileChatOpen()) {
+        <button
+          type="button"
+          class="page__sheet-backdrop"
+          aria-label="Закрыть"
+          (click)="mobileChatOpen.set(false)"
+        ></button>
+        <aside class="page__chat page__chat_mobile">
+          <app-task-chat-panel
+            [taskId]="t.id"
+            [closable]="true"
+            (closePanel)="mobileChatOpen.set(false)"
+          />
+        </aside>
+      }
+    </section>
+  }
 }

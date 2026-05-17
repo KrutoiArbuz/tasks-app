@@ -1,4 +1,4 @@
-import { Timestamp } from 'firebase/firestore';
+import { Timestamp } from '@angular/fire/firestore';
 
 export interface List {
   id: string;
@@ -9,4 +9,4 @@ export interface List {
   createdAt: Timestamp;
 }
 
-export type ListCreateInput = Pick<List, 'ownerId' | 'title' | 'color'>;
+export type ListCreateInput = Pick<List, 'title' | 'color'>;

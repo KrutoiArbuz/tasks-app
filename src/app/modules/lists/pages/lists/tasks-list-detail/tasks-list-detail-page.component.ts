@@ -32,6 +32,7 @@ import { TaskCardComponent } from '../../../../../shared/ui/task-card/task-card.
 import { UserAvatarComponent } from '../../../../../shared/ui/user-avatar/user-avatar.component';
 import { DialogService } from '../../../../../core/services/dialog/dialog.service';
 import { ToastService } from '../../../../../core/services/toast/toast.service';
+import { AnalyticsService } from '../../../../../core/services/analytics/analytics.service';
 
 @Component({
   selector: 'app-tasks-list-detail-page',
@@ -61,6 +62,7 @@ export class TasksListDetailPageComponent {
   private readonly auth = inject(AuthService);
   private readonly dialogs = inject(DialogService);
   private readonly toasts = inject(ToastService);
+  private readonly analytics = inject(AnalyticsService);
 
   readonly listId = input.required<string>();
 
@@ -163,6 +165,10 @@ export class TasksListDetailPageComponent {
         description: '',
         deadline: null,
       });
+      this.analytics.trackEvent('task_created', {
+        has_deadline: false,
+        priority: 'normal',
+      });
       await this.router.navigate(['/tasks', created.id]);
     } catch {
       this.toasts.error('Не удалось создать задачу');
@@ -174,6 +180,7 @@ export class TasksListDetailPageComponent {
   protected async toggleComplete(task: Task): Promise<void> {
     try {
       await this.tasksService.updateTask(task.id, { completed: !task.completed });
+      this.analytics.trackEvent('task_completed', { task_id: task.id });
     } catch {
       this.toasts.error('Не удалось обновить задачу');
     }
@@ -203,6 +210,7 @@ export class TasksListDetailPageComponent {
   protected shareTask(taskId: string): void {
     const task = this.allTasks().find((t) => t.id === taskId);
     if (!task) return;
+    this.analytics.trackEvent('task_shared', { method: 'email' });
     this.dialogs
       .shareTask(taskId, task.title)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -235,6 +243,7 @@ export class TasksListDetailPageComponent {
         if (!confirmed) return;
         try {
           await this.listsService.deleteList(l.id);
+          this.analytics.trackEvent('list_deleted', { list_id: l.id });
           this.toasts.success('Список удалён');
         } catch {
           this.toasts.error('Не удалось удалить список');

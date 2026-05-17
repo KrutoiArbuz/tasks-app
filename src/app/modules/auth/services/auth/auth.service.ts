@@ -16,12 +16,14 @@ import { User } from '../../models/user.model';
 import { mapUser } from '../../utils/mapper';
 import { mapFirebaseError } from '../../../../shared/utils/firebase-errors';
 import { UsersService } from '../users/users.service';
+import { AnalyticsService } from '../../../../core/services/analytics/analytics.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly auth = inject(Auth);
   private readonly usersService = inject(UsersService);
   private readonly injector = inject(Injector);
+  private readonly analytics = inject(AnalyticsService);
 
   readonly currentUser = toSignal(
     user(this.auth).pipe(map((user) => (user ? mapUser(user) : null))),
@@ -35,6 +37,7 @@ export class AuthService {
       );
       const mapped = mapUser(user);
       await this.usersService.syncUserDoc(mapped);
+      this.analytics.trackEvent('login', { method: 'password' });
       return mapped;
     } catch (err) {
       throw new Error(mapFirebaseError(err));
@@ -48,6 +51,7 @@ export class AuthService {
       );
       const mapped = mapUser(user);
       await this.usersService.syncUserDoc(mapped);
+      this.analytics.trackEvent('login', { method: 'google' });
       return mapped;
     } catch (err) {
       throw new Error(mapFirebaseError(err));
@@ -65,6 +69,7 @@ export class AuthService {
       await firebaseUser.reload();
       const mapped = mapUser(this.auth.currentUser!);
       await this.usersService.syncUserDoc(mapped);
+      this.analytics.trackEvent('sign_up', { method: 'password' });
       return mapped;
     } catch (err) {
       throw new Error(mapFirebaseError(err));
@@ -72,7 +77,9 @@ export class AuthService {
   }
 
   signOut(): Promise<void> {
-    return runInInjectionContext(this.injector, () => signOut(this.auth));
+    return runInInjectionContext(this.injector, () => signOut(this.auth)).then(() => {
+      this.analytics.trackEvent('logout');
+    });
   }
 
   async deleteAccount(): Promise<void> {
@@ -80,6 +87,7 @@ export class AuthService {
     if (!firebaseUser) throw new Error('Not authenticated');
     try {
       await runInInjectionContext(this.injector, () => deleteUser(firebaseUser));
+      this.analytics.trackEvent('account_deleted', { method: 'self' });
     } catch (err) {
       throw new Error(mapFirebaseError(err));
     }

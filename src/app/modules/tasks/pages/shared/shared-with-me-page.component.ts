@@ -9,6 +9,7 @@ import { TaskCardComponent } from '../../../../shared/ui/task-card/task-card.com
 import { ListItemComponent } from '../../../../shared/ui/list-item/list-item.component';
 import { DialogService } from '../../../../core/services/dialog/dialog.service';
 import { ToastService } from '../../../../core/services/toast/toast.service';
+import { AnalyticsService } from '../../../../core/services/analytics/analytics.service';
 
 @Component({
   selector: 'app-shared-with-me-page',
@@ -23,6 +24,7 @@ export class SharedWithMePageComponent {
   private readonly router = inject(Router);
   private readonly dialogs = inject(DialogService);
   private readonly toasts = inject(ToastService);
+  private readonly analytics = inject(AnalyticsService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly tasks = this.tasksService.sharedTasks;
@@ -31,6 +33,7 @@ export class SharedWithMePageComponent {
   protected async toggleComplete(task: Task): Promise<void> {
     try {
       await this.tasksService.updateTask(task.id, { completed: !task.completed });
+      this.analytics.trackEvent('task_completed', { task_id: task.id });
     } catch {
       this.toasts.error('Не удалось обновить задачу');
     }
@@ -45,6 +48,7 @@ export class SharedWithMePageComponent {
   }
 
   protected shareTask(task: Task): void {
+    this.analytics.trackEvent('task_shared', { method: 'email' });
     this.dialogs
       .shareTask(task.id, task.title)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -89,6 +93,7 @@ export class SharedWithMePageComponent {
         if (!confirmed) return;
         try {
           await this.listsService.deleteList(list.id);
+          this.analytics.trackEvent('list_deleted', { list_id: list.id });
           this.toasts.success('Список удалён');
         } catch {
           this.toasts.error('Не удалось удалить список');

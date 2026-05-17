@@ -17,6 +17,7 @@ import { UiService } from '../../../core/services/ui/ui.service';
 import { DialogService } from '../../../core/services/dialog/dialog.service';
 import { ToastService } from '../../../core/services/toast/toast.service';
 import { List } from '../../../modules/lists/models/list.model';
+import { AnalyticsService } from '../../../core/services/analytics/analytics.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -32,6 +33,7 @@ export class SidebarComponent {
   private readonly dialogs = inject(DialogService);
   private readonly toasts = inject(ToastService);
   private readonly ui = inject(UiService);
+  private readonly analytics = inject(AnalyticsService);
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly isCreating = signal(false);
@@ -58,6 +60,9 @@ export class SidebarComponent {
         this.isCreating.set(true);
         try {
           await this.listsService.createList(result);
+          this.analytics.trackEvent('list_created', {
+            color: result.color,
+          });
           this.toasts.success('Список создан');
         } catch {
           this.toasts.error('Не удалось создать список');

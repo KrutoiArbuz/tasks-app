@@ -3,6 +3,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { CommentsService } from '../../services/comments/comments.service';
 import { ToastService } from '../../../../core/services/toast/toast.service';
+import { AnalyticsService } from '../../../../core/services/analytics/analytics.service';
 
 @Component({
   selector: 'app-comment-input',
@@ -14,6 +15,7 @@ import { ToastService } from '../../../../core/services/toast/toast.service';
 export class CommentInputComponent {
   private readonly commentsService = inject(CommentsService);
   private readonly toasts = inject(ToastService);
+  private readonly analytics = inject(AnalyticsService);
 
   readonly taskId = input.required<string>();
   protected readonly loading = signal(false);
@@ -30,6 +32,9 @@ export class CommentInputComponent {
     this.loading.set(true);
     try {
       await this.commentsService.addComment(this.taskId(), text);
+      this.analytics.trackEvent('comment_added', {
+        task_id: this.taskId(),
+      });
       this.textControl.reset();
     } catch {
       this.toasts.error('Не удалось отправить комментарий');

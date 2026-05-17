@@ -46,6 +46,7 @@ import {
   dateTimeToTimestamp,
   timestampToDateTime,
 } from '../../../../shared/utils/datetime';
+import { AnalyticsService } from '../../../../core/services/analytics/analytics.service';
 
 @Component({
   selector: 'app-task-detail-page',
@@ -78,6 +79,7 @@ export class TaskDetailPageComponent {
   private readonly auth = inject(AuthService);
   private readonly dialogs = inject(DialogService);
   private readonly toasts = inject(ToastService);
+  private readonly analytics = inject(AnalyticsService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly taskId = input.required<string>();
@@ -232,11 +234,25 @@ export class TaskDetailPageComponent {
     const values = this.form.getRawValue();
     this.saving.set(true);
     try {
+      const changes: { field: 'title' | 'description' | 'deadline' }[] = [];
+      if (values.title.trim() !== t.title) changes.push({ field: 'title' });
+      if (values.description !== t.description) changes.push({ field: 'description' });
+      const nextDeadline = dateTimeToTimestamp(values.deadline);
+      const currentDeadline = t.deadline?.toMillis() ?? null;
+      const nextDeadlineMs = nextDeadline?.toMillis() ?? null;
+      if (nextDeadlineMs !== currentDeadline) changes.push({ field: 'deadline' });
+
       await this.tasksService.updateTask(t.id, {
         title: values.title.trim(),
         description: values.description,
-        deadline: dateTimeToTimestamp(values.deadline),
+        deadline: nextDeadline,
       });
+      for (const change of changes) {
+        this.analytics.trackEvent('task_edited', {
+          task_id: t.id,
+          field: change.field,
+        });
+      }
       this.form.markAsPristine();
       this.toasts.success('Сохранено');
     } catch {
@@ -253,6 +269,7 @@ export class TaskDetailPageComponent {
     this.task.set(updated);
     try {
       await this.tasksService.updateTask(t.id, { completed: updated.completed });
+      this.analytics.trackEvent('task_completed', { task_id: t.id });
     } catch {
       this.task.set(t);
       this.toasts.error('Не удалось обновить задачу');
@@ -263,6 +280,7 @@ export class TaskDetailPageComponent {
     this.menuOpen.set(false);
     const t = this.task();
     if (!t) return;
+    this.analytics.trackEvent('task_shared', { method: 'email' });
     this.dialogs.shareTask(t.id, t.title).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
@@ -281,6 +299,7 @@ export class TaskDetailPageComponent {
         if (!confirmed) return;
         try {
           await this.tasksService.deleteTask(t.id);
+          this.analytics.trackEvent('task_deleted', { task_id: t.id });
           this.toasts.success('Задача удалена');
           await this.router.navigate(['/lists', t.listId]);
         } catch {

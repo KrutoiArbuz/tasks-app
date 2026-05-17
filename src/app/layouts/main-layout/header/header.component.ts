@@ -4,6 +4,7 @@ import { TuiButton } from '@taiga-ui/core';
 import { AuthService } from '../../../modules/auth/services/auth/auth.service';
 import { UiService, Theme } from '../../../core/services/ui/ui.service';
 import { UserAvatarComponent } from '../../../shared/ui/user-avatar/user-avatar.component';
+import { AnalyticsService } from '../../../core/services/analytics/analytics.service';
 
 @Component({
   selector: 'app-header',
@@ -15,6 +16,7 @@ import { UserAvatarComponent } from '../../../shared/ui/user-avatar/user-avatar.
 export class HeaderComponent {
   private readonly auth = inject(AuthService);
   private readonly ui = inject(UiService);
+  private readonly analytics = inject(AnalyticsService);
 
   protected readonly user = this.auth.currentUser;
   protected readonly userTheme = this.ui.userTheme;
@@ -38,5 +40,6 @@ export class HeaderComponent {
     const order: Theme[] = ['light', 'dark', 'system'];
     const next = order[(order.indexOf(this.userTheme()) + 1) % order.length];
     this.ui.userTheme.set(next);
+    this.analytics.trackEvent('theme_changed', { theme: next });
   }
 }

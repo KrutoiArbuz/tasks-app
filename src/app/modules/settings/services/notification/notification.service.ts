@@ -7,6 +7,7 @@ import { Task } from '../../../tasks/models/task.model';
 import { AuthService } from '../../../auth/services/auth/auth.service';
 import { UsersService } from '../../../auth/services/users/users.service';
 import { DEFAULT_USER_SETTINGS } from '../../../auth/models/user.model';
+import { AnalyticsService } from '../../../../core/services/analytics/analytics.service';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
@@ -15,6 +16,7 @@ export class NotificationService {
   private readonly auth = inject(AuthService);
   private readonly usersService = inject(UsersService);
   private readonly router = inject(Router);
+  private readonly analytics = inject(AnalyticsService);
 
   readonly deadlineNotifications = signal<boolean>(DEFAULT_USER_SETTINGS.deadlineNotifications);
   readonly hoursBeforeDeadline = signal<number>(DEFAULT_USER_SETTINGS.hoursBeforeDeadline);
@@ -90,6 +92,9 @@ export class NotificationService {
             body: `"${task.title}" — через ${hours} ч.`,
             icon: '/favicon.ico',
             tag: task.id,
+          });
+          this.analytics.trackEvent('notification_shown', {
+            type: 'deadline_reminder',
           });
           n.onclick = () => {
             window.focus();

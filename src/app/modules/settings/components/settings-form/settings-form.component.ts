@@ -44,9 +44,9 @@ export class SettingsFormComponent {
   protected formatHours(hours: number): string {
     if (hours >= 24 && hours % 24 === 0) {
       const days = hours / 24;
-      return `${days} д.`;
+      return `${days} день`;
     }
-    return `${hours} ч.`;
+    return `${hours} час`;
   }
 
   protected async requestPermission(): Promise<void> {

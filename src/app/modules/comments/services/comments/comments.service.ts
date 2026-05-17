@@ -69,27 +69,31 @@ export class CommentsService {
     const uid = this.auth.currentUser()?.uid;
     if (!uid) throw new Error('Not authenticated');
 
-    const commentRef = doc(collection(this.firestore, 'tasks', taskId, 'comments'));
-    const taskRef = doc(this.firestore, 'tasks', taskId);
-    const batch = writeBatch(this.firestore);
-    const ts = serverTimestamp();
-    const inc = increment(1);
+    return runInInjectionContext(this.injector, async () => {
+      const commentRef = doc(collection(this.firestore, 'tasks', taskId, 'comments'));
+      const taskRef = doc(this.firestore, 'tasks', taskId);
+      const batch = writeBatch(this.firestore);
+      const ts = serverTimestamp();
+      const inc = increment(1);
 
-    batch.set(commentRef, { taskId, authorId: uid, text, createdAt: ts });
-    batch.update(taskRef, { commentsCount: inc });
-    await batch.commit();
+      batch.set(commentRef, { taskId, authorId: uid, text, createdAt: ts });
+      batch.update(taskRef, { commentsCount: inc });
+      await batch.commit();
 
-    return { id: commentRef.id, taskId, authorId: uid, text, createdAt: Timestamp.now() };
+      return { id: commentRef.id, taskId, authorId: uid, text, createdAt: Timestamp.now() };
+    });
   }
 
   async deleteComment(taskId: string, commentId: string): Promise<void> {
-    const commentRef = doc(this.firestore, 'tasks', taskId, 'comments', commentId);
-    const taskRef = doc(this.firestore, 'tasks', taskId);
-    const batch = writeBatch(this.firestore);
-    const inc = increment(-1);
+    await runInInjectionContext(this.injector, async () => {
+      const commentRef = doc(this.firestore, 'tasks', taskId, 'comments', commentId);
+      const taskRef = doc(this.firestore, 'tasks', taskId);
+      const batch = writeBatch(this.firestore);
+      const inc = increment(-1);
 
-    batch.delete(commentRef);
-    batch.update(taskRef, { commentsCount: inc });
-    await batch.commit();
+      batch.delete(commentRef);
+      batch.update(taskRef, { commentsCount: inc });
+      await batch.commit();
+    });
   }
 }

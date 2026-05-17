@@ -1,0 +1,35 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 3.5rem;
+  padding: 0 1rem;
+  background: var(--tui-background-elevation-1);
+  border-bottom: 1px solid var(--tui-border-normal);
+
+  &__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 0.5rem;
+    color: var(--tui-text-primary);
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  &__spacer {
+    flex: 1;
+  }
+
+  &__avatar {
+    text-decoration: none;
+    cursor: pointer;
+  }
+}

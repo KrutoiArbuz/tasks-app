@@ -1,43 +1,42 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TuiButton } from '@taiga-ui/core';
 import { AuthService } from '../../../modules/auth/services/auth/auth.service';
-import { UiService } from '../../../core/services/ui/ui.service';
+import { UiService, Theme } from '../../../core/services/ui/ui.service';
+import { UserAvatarComponent } from '../../../shared/ui/user-avatar/user-avatar.component';
 
 @Component({
   selector: 'app-header',
-  imports: [],
+  imports: [RouterLink, TuiButton, UserAvatarComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeaderComponent {
   private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
   private readonly ui = inject(UiService);
 
   protected readonly user = this.auth.currentUser;
   protected readonly userTheme = this.ui.userTheme;
+
+  protected readonly themeIcon = computed<string>(() => {
+    switch (this.userTheme()) {
+      case 'light':
+        return '@tui.sun';
+      case 'dark':
+        return '@tui.moon';
+      default:
+        return '@tui.monitor';
+    }
+  });
 
   protected toggleSidebar(): void {
     this.ui.sidebarOpen.update((open) => !open);
   }
 
   protected toggleTheme(): void {
-    const current = this.ui.userTheme();
-    switch (current) {
-      case 'light':
-        this.ui.userTheme.set('dark');
-        break;
-      case 'dark':
-        this.ui.userTheme.set('system');
-        break;
-      default:
-        this.ui.userTheme.set('light');
-    }
-  }
-
-  protected async signOut(): Promise<void> {
-    await this.auth.signOut();
-    await this.router.navigate(['/login']);
+    const order: Theme[] = ['light', 'dark', 'system'];
+    const next = order[(order.indexOf(this.userTheme()) + 1) % order.length];
+    this.ui.userTheme.set(next);
   }
 }

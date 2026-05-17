@@ -9,7 +9,6 @@
   --accent-hover: @accent-hover;
   --accent-soft: @accent-soft-l;
 
-
   --bg: #f8f9fb;
   --bg-elev: #ffffff;
   --bg-sunk: #f2f4f8;
@@ -53,9 +52,21 @@
   --tui-background-base-alt: var(--bg-sunk);
   --tui-background-elevation-1: var(--bg-elev);
   --tui-background-elevation-2: var(--bg-elev);
+
+  --tui-theme-color: #ffffff;
 }
 
 [tuiTheme='dark'] {
+  --tui-text-action: @accent-hover;
+  --tui-text-action-hover: @accent-pressed;
+  --tui-text-action-pressed: @accent-pressed;
+
+  --tui-background-accent-1: @accent;
+  --tui-background-accent-1-hover: @accent-hover;
+  --tui-background-accent-1-pressed: @accent-pressed;
+  --tui-background-accent-2: @accent;
+  --tui-background-accent-2-hover: @accent-hover;
+  --tui-background-accent-2-pressed: @accent-pressed;
   --accent-soft: @accent-soft-d;
 
   --bg: #0f1216;
@@ -77,6 +88,8 @@
   --tui-background-base-alt: var(--bg-sunk);
   --tui-background-elevation-1: var(--bg-elev);
   --tui-background-elevation-2: var(--bg-elev);
+
+  --tui-theme-color: #181c22;
 }
 
 * {

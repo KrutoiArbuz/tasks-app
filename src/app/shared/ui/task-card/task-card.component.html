@@ -1,24 +1,45 @@
 <div
+  class="task-card"
   tabindex="0"
   role="button"
-  [class.completed]="task().completed"
+  [class.task-card_completed]="task().completed"
   (click)="taskClick.emit()"
   (keydown.enter)="taskClick.emit()"
   (keydown.space)="$event.preventDefault(); taskClick.emit()"
 >
   <input
+    tuiCheckbox
     type="checkbox"
-    [checked]="task().completed"
-    (change)="$event.stopPropagation(); taskComplete.emit()"
+    size="m"
+    class="task-card__check"
+    [ngModel]="task().completed"
     (click)="$event.stopPropagation()"
+    (change)="onCheckboxChange($event)"
   />
-  <span>{{ task().title }}</span>
 
-  @if (task().commentsCount > 0) {
-    <span>Комментарии: {{ task().commentsCount }}</span>
-  }
+  <span class="task-card__title">{{ task().title }}</span>
 
-  <app-deadline-badge [deadline]="task().deadline" />
+  <app-deadline-badge class="task-card__badge" [deadline]="task().deadline" />
 
-  <button type="button" (click)="$event.stopPropagation(); taskDelete.emit()">Удалить</button>
+  <button
+    tuiIconButton
+    type="button"
+    appearance="flat"
+    size="xs"
+    iconStart="@tui.ellipsis-vertical"
+    class="task-card__menu-btn"
+    aria-label="Меню задачи"
+    [tuiDropdown]="menuTpl"
+    [(tuiDropdownOpen)]="menuOpen"
+    (click)="$event.stopPropagation()"
+  >
+    Меню
+  </button>
+
+  <ng-template #menuTpl>
+    <tui-data-list>
+      <button tuiOption type="button" (click)="onShare()">Поделиться</button>
+      <button tuiOption type="button" (click)="onDelete()">Удалить</button>
+    </tui-data-list>
+  </ng-template>
 </div>

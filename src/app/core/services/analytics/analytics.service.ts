@@ -2,44 +2,49 @@ import { inject, Injectable } from '@angular/core';
 import { initializeApp } from 'firebase/app';
 import { Analytics, getAnalytics, logEvent, setUserId } from 'firebase/analytics';
 import { Auth, user } from '@angular/fire/auth';
-import * as Sentry from '@sentry/angular';
 import { onLCP, onINP, onCLS, onTTFB, onFCP, Metric } from 'web-vitals';
 import { environment } from '../../../../environments/environment';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { addBreadcrumb, setUser } from '@sentry/angular';
 
 type AnalyticsParams = Record<string, string | number | boolean | undefined>;
 
 @Injectable({ providedIn: 'root' })
 export class AnalyticsService {
   private readonly analytics: Analytics;
-  private readonly auth = inject(Auth);
+  private readonly auth = inject(Auth, { optional: true });
 
   constructor() {
     const app = initializeApp(environment.firebase);
     this.analytics = getAnalytics(app);
 
-    user(this.auth).subscribe((firebaseUser) => {
-      if (firebaseUser) {
-        this.setUserContext(firebaseUser.uid, firebaseUser.email || '');
-      } else {
-        this.clearUserContext();
-      }
-    });
+    if (this.auth) {
+      user(this.auth)
+        .pipe(takeUntilDestroyed())
+        .subscribe((firebaseUser) => {
+          if (firebaseUser) {
+            this.setUserContext(firebaseUser.uid, firebaseUser.email || '');
+          } else {
+            this.clearUserContext();
+          }
+        });
+    }
   }
 
   private setUserContext(uid: string, email: string): void {
-    Sentry.setUser({ id: uid, email });
+    setUser({ id: uid, email });
     setUserId(this.analytics, uid);
   }
 
   private clearUserContext(): void {
-    Sentry.setUser(null);
+    setUser(null);
     setUserId(this.analytics, '');
   }
 
   trackEvent(eventName: string, params?: AnalyticsParams): void {
     logEvent(this.analytics, eventName, params);
 
-    Sentry.addBreadcrumb({
+    addBreadcrumb({
       category: 'analytics',
       message: eventName,
       data: params,

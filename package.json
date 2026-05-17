@@ -14,7 +14,7 @@
   },
   "private": true,
   "dependencies": {
-    "@angular/cdk": "^21.2.11",
+    "@angular/cdk": "^19.2.19",
     "@angular/common": "^19.2.0",
     "@angular/compiler": "^19.2.0",
     "@angular/core": "^19.2.0",
@@ -23,6 +23,10 @@
     "@angular/platform-browser": "^19.2.0",
     "@angular/platform-browser-dynamic": "^19.2.0",
     "@angular/router": "^19.2.0",
+    "@maskito/angular": "^5.2.2",
+    "@maskito/core": "^5.2.2",
+    "@maskito/kit": "^5.2.2",
+    "@maskito/phone": "^5.2.2",
     "@ng-web-apis/common": "^5.2.0",
     "@ng-web-apis/intersection-observer": "^5.2.0",
     "@ng-web-apis/mutation-observer": "^5.2.0",
@@ -41,6 +45,7 @@
     "@taiga-ui/polymorpheus": "^5.0.1",
     "@taiga-ui/styles": "^5.6.0",
     "firebase": "^11.10.0",
+    "libphonenumber-js": "^1.13.2",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"

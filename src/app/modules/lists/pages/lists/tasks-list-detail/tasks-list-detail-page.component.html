@@ -69,21 +69,18 @@
     </div>
   }
 
-  @if (showEditor()) {
-    <app-task-editor (save)="createTask($event)" (editorCancel)="showEditor.set(false)" />
-  } @else {
-    <button
-      tuiButton
-      type="button"
-      appearance="secondary"
-      size="s"
-      iconStart="@tui.plus"
-      class="page__add"
-      (click)="showEditor.set(true)"
-    >
-      Создать новую задачу
-    </button>
-  }
+  <button
+    tuiButton
+    type="button"
+    appearance="secondary"
+    size="s"
+    iconStart="@tui.plus"
+    class="page__add"
+    [disabled]="isSubmitting()"
+    (click)="createTask()"
+  >
+    Создать новую задачу
+  </button>
 
   <button
     tuiIconButton
@@ -92,7 +89,8 @@
     size="l"
     aria-label="Создать задачу"
     class="page__fab"
-    (click)="showEditor.set(true)"
+    [disabled]="isSubmitting()"
+    (click)="createTask()"
   >
     Создать
   </button>

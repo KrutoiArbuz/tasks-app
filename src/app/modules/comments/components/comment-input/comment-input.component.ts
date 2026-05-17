@@ -1,40 +1,38 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TuiButton, TuiInput, TuiTextfield } from '@taiga-ui/core';
 import { CommentsService } from '../../services/comments/comments.service';
+import { ToastService } from '../../../../core/services/toast/toast.service';
 
 @Component({
   selector: 'app-comment-input',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TuiButton, TuiInput, TuiTextfield],
   templateUrl: './comment-input.component.html',
   styleUrl: './comment-input.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommentInputComponent {
   private readonly commentsService = inject(CommentsService);
+  private readonly toasts = inject(ToastService);
 
   readonly taskId = input.required<string>();
   protected readonly loading = signal(false);
-  protected readonly error = signal<string | null>(null);
 
-  protected readonly form = new FormGroup({
-    text: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
+  protected readonly textControl = new FormControl<string>('', {
+    nonNullable: true,
+    validators: [Validators.required],
   });
 
   protected async submit(): Promise<void> {
-    if (this.form.invalid || this.loading()) return;
-
-    const { text } = this.form.getRawValue();
+    if (this.textControl.invalid || this.loading()) return;
+    const text = this.textControl.value.trim();
+    if (!text) return;
     this.loading.set(true);
-
-    this.error.set(null);
     try {
       await this.commentsService.addComment(this.taskId(), text);
-      this.form.reset();
+      this.textControl.reset();
     } catch {
-      this.error.set('Не удалось отправить комментарий. Попробуйте ещё раз.');
+      this.toasts.error('Не удалось отправить комментарий');
     } finally {
       this.loading.set(false);
     }

@@ -1,0 +1,53 @@
+.comment {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+
+  &_own {
+    flex-direction: row-reverse;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-width: 80%;
+    min-width: 0;
+  }
+
+  &__author {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--tui-text-secondary);
+  }
+
+  &__bubble {
+    white-space: pre-wrap;
+    word-break: break-word;
+    border-end-start-radius: 0;
+
+    &_own {
+      align-self: flex-end;
+      background: var(--tui-background-accent-1);
+      color: var(--tui-text-primary-on-accent-1);
+      border-end-start-radius: var(--tui-radius-m);
+      border-end-end-radius: 0;
+    }
+  }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  &_own .comment__foot {
+    flex-direction: row-reverse;
+  }
+
+  &__time {
+    font-size: 0.6875rem;
+    color: var(--tui-text-tertiary);
+    padding: 0 0.25rem;
+  }
+}

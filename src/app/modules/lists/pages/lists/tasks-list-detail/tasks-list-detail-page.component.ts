@@ -11,7 +11,6 @@ import {
 import { Router } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { toSignal, toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Timestamp } from '@angular/fire/firestore';
 import { filter, skipWhile } from 'rxjs';
 import {
   TuiButton,
@@ -28,8 +27,7 @@ import { ListsService } from '../../../services/lists/lists.service';
 import { AuthService } from '../../../../auth/services/auth/auth.service';
 import { UsersService } from '../../../../auth/services/users/users.service';
 import { User } from '../../../../auth/models/user.model';
-import { Task, TaskCreateInput, TaskFormValue } from '../../../../tasks/models/task.model';
-import { TaskEditorComponent } from '../../../../tasks/components/task-editor/task-editor.component';
+import { Task } from '../../../../tasks/models/task.model';
 import { TaskCardComponent } from '../../../../../shared/ui/task-card/task-card.component';
 import { UserAvatarComponent } from '../../../../../shared/ui/user-avatar/user-avatar.component';
 import { DialogService } from '../../../../../core/services/dialog/dialog.service';
@@ -40,7 +38,6 @@ import { ToastService } from '../../../../../core/services/toast/toast.service';
   imports: [
     SlicePipe,
     ReactiveFormsModule,
-    TaskEditorComponent,
     TaskCardComponent,
     UserAvatarComponent,
     TuiButton,
@@ -116,9 +113,8 @@ export class TasksListDetailPageComponent {
     );
   });
 
-  protected readonly showEditor = signal(false);
   protected readonly menuOpen = signal(false);
-  private readonly isSubmitting = signal(false);
+  protected readonly isSubmitting = signal(false);
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -128,7 +124,7 @@ export class TasksListDetailPageComponent {
         filter(() => this.auth.currentUser() !== null),
         skipWhile((lists) => !lists.some((l) => l.id === this.listId())),
         filter((lists) => !lists.some((l) => l.id === this.listId())),
-        takeUntilDestroyed(),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => this.router.navigate(['/lists']));
 
@@ -156,20 +152,18 @@ export class TasksListDetailPageComponent {
     });
   }
 
-  protected async createTask(data: TaskFormValue): Promise<void> {
+  protected async createTask(): Promise<void> {
     const listId = this.listId();
     if (!listId || this.isSubmitting()) return;
     this.isSubmitting.set(true);
     try {
-      const input: TaskCreateInput = {
+      const created = await this.tasksService.createTask({
         listId,
-        title: data.title,
-        description: data.description,
-        deadline: data.deadline ? Timestamp.fromDate(data.deadline) : null,
-      };
-      await this.tasksService.createTask(input);
-      this.showEditor.set(false);
-      this.toasts.success('Задача создана');
+        title: 'Новая задача',
+        description: '',
+        deadline: null,
+      });
+      await this.router.navigate(['/tasks', created.id]);
     } catch {
       this.toasts.error('Не удалось создать задачу');
     } finally {

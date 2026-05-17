@@ -1,4 +1,11 @@
-import { computed, inject, Injectable, Injector, runInInjectionContext } from '@angular/core';
+import {
+  computed,
+  inject,
+  Injectable,
+  Injector,
+  runInInjectionContext,
+  signal,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Auth } from '@angular/fire/auth';
 import {
@@ -15,7 +22,7 @@ import {
   updateDoc,
   where,
 } from '@angular/fire/firestore';
-import { combineLatest, map, Observable, of, switchMap } from 'rxjs';
+import { combineLatest, map, Observable, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../auth/services/auth/auth.service';
 import { List, ListCreateInput } from '../../models/list.model';
 import { toList } from '../../utils/list.mapper';
@@ -28,8 +35,13 @@ export class ListsService {
   private readonly rawAuth = inject(Auth);
   private readonly injector = inject(Injector);
 
+  private readonly loadingSignal = signal<boolean>(true);
+  readonly isLoading = this.loadingSignal.asReadonly();
+
   private readonly lists$ = toObservable(this.auth.currentUser).pipe(
+    tap(() => this.loadingSignal.set(true)),
     switchMap((user) => (user ? this.queryLists(user.uid) : of(new Array<List>()))),
+    tap(() => this.loadingSignal.set(false)),
   );
 
   readonly lists = toSignal(this.lists$, { initialValue: new Array<List>() });

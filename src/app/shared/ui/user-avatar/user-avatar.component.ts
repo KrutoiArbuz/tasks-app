@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { TuiAvatar, TuiAutoColorPipe, TuiInitialsPipe } from '@taiga-ui/kit';
 
 @Component({
   selector: 'app-user-avatar',
-  imports: [],
+  imports: [TuiAvatar, TuiAutoColorPipe, TuiInitialsPipe],
   templateUrl: './user-avatar.component.html',
   styleUrl: './user-avatar.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -10,24 +11,5 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export class UserAvatarComponent {
   readonly photoURL = input<string>('');
   readonly displayName = input<string>('');
-
-  protected readonly initials = computed(() => {
-    const rawName = this.displayName().trim();
-
-    if (!rawName) {
-      return '';
-    }
-
-    const words = this.displayName()
-      .split(' ')
-      .filter((w) => w.length > 0);
-
-    const initials = words
-      .map((w) => w[0])
-      .slice(0, 2)
-      .join('')
-      .toUpperCase();
-
-    return initials;
-  });
+  readonly size = input<'m' | 'l' | 's' | 'xl' | 'xs' | 'xxl'>('m');
 }

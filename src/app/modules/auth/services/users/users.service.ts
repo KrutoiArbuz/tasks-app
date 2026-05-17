@@ -17,7 +17,9 @@ export class UsersService {
   }
 
   async getUser(uid: string): Promise<User | null> {
-    const snap = await getDoc(doc(this.firestore, 'users', uid));
+    const snap = await runInInjectionContext(this.injector, () =>
+      getDoc(doc(this.firestore, 'users', uid)),
+    );
 
     if (!snap.exists()) return null;
 

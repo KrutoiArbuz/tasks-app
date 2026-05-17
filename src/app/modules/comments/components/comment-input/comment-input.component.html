@@ -1,4 +1,22 @@
-<form [formGroup]="form" (ngSubmit)="submit()">
-  <input formControlName="text" placeholder="Написать комментарий..." />
-  <button type="submit" [disabled]="loading() || form.invalid">Отправить</button>
+<form class="input" (submit)="$event.preventDefault(); submit()">
+  <tui-textfield tuiTextfieldSize="m" class="input__field">
+    <input
+      tuiInput
+      type="text"
+      placeholder="Новый комментарий"
+      [formControl]="textControl"
+      (keydown.enter)="$event.preventDefault(); submit()"
+    />
+  </tui-textfield>
+  <button
+    tuiIconButton
+    type="submit"
+    appearance="primary"
+    size="m"
+    iconStart="@tui.send"
+    aria-label="Отправить комментарий"
+    [disabled]="loading() || textControl.invalid"
+  >
+    Отправить
+  </button>
 </form>

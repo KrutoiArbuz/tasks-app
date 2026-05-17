@@ -1,8 +1,30 @@
-<div>
-  <span>{{ authorLabel() }}</span>
-  <p>{{ comment().text }}</p>
-
-  @if (isOwner()) {
-    <button type="button" (click)="itemDelete.emit()">Удалить</button>
+<div class="comment" [class.comment_own]="isOwner()">
+  @if (!isOwner()) {
+    <app-user-avatar [photoURL]="authorPhoto()" [displayName]="authorName()" [size]="'s'" />
   }
+
+  <div class="comment__body">
+    @if (!isOwner()) {
+      <span class="comment__author">{{ authorName() }}</span>
+    }
+    <section tuiMessage class="comment__bubble" [class.comment__bubble_own]="isOwner()">
+      {{ comment().text }}
+    </section>
+    <div class="comment__foot">
+      <span class="comment__time">{{ timeLabel() }}</span>
+      @if (isOwner()) {
+        <button
+          tuiIconButton
+          type="button"
+          appearance="flat"
+          size="xs"
+          iconStart="@tui.trash"
+          aria-label="Удалить комментарий"
+          (click)="itemDelete.emit()"
+        >
+          Удалить
+        </button>
+      }
+    </div>
+  </div>
 </div>

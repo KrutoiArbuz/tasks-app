@@ -1,11 +1,34 @@
 <div
+  class="list-item"
   tabindex="0"
   role="button"
-  [style.borderColor]="list().color"
   (click)="itemSelect.emit()"
   (keydown.enter)="itemSelect.emit()"
   (keydown.space)="$event.preventDefault(); itemSelect.emit()"
 >
-  <span>{{ list().title }}</span>
-  <button type="button" (click)="$event.stopPropagation(); itemDelete.emit()">Удалить</button>
+  <div class="list-item__color-dot" [style.backgroundColor]="list().color"></div>
+
+  <span class="list-item__title">{{ list().title }}</span>
+
+  <button
+    tuiIconButton
+    type="button"
+    appearance="flat"
+    size="xs"
+    iconStart="@tui.ellipsis-vertical"
+    class="list-item__menu-btn"
+    aria-label="Меню списка"
+    [tuiDropdown]="menuTpl"
+    [(tuiDropdownOpen)]="menuOpen"
+    (click)="$event.stopPropagation()"
+  >
+    Меню
+  </button>
+
+  <ng-template #menuTpl>
+    <tui-data-list>
+      <button tuiOption type="button" (click)="onShare()">Поделиться</button>
+      <button tuiOption type="button" (click)="onDelete()">Удалить</button>
+    </tui-data-list>
+  </ng-template>
 </div>

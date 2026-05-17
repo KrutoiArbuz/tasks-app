@@ -1,0 +1,11 @@
+<button
+  tuiButton
+  type="button"
+  appearance="destructive"
+  size="l"
+  iconStart="@tui.trash"
+  [disabled]="deleting()"
+  (click)="onDelete()"
+>
+  Удалить аккаунт
+</button>

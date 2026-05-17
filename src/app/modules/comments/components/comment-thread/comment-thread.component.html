@@ -1,9 +1,22 @@
-<section>
-  <h3>Комментарии</h3>
-
-  @for (comment of comments(); track comment.id) {
-    <app-comment-item [comment]="comment" (itemDelete)="deleteComment(comment.id)" />
+<div class="thread">
+  @if (showHeader()) {
+    <header class="thread__head">
+      <span class="thread__title">Обсуждение</span>
+      <span class="thread__count">{{ comments().length }}</span>
+    </header>
   }
 
+  <div class="thread__scroll">
+    @for (comment of comments(); track comment.id) {
+      <app-comment-item
+        [comment]="comment"
+        [author]="getAuthor(comment.authorId)"
+        (itemDelete)="deleteComment(comment.id)"
+      />
+    } @empty {
+      <p class="thread__empty">Пока нет комментариев</p>
+    }
+  </div>
+
   <app-comment-input [taskId]="taskId()" />
-</section>
+</div>

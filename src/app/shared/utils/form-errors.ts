@@ -10,7 +10,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 };
 
 export function getControlError(control: AbstractControl | null): string | null {
-  if (!control?.errors || control.pristine) return null;
+  if (!control?.errors || !control.touched) return null;
   const firstKey = Object.keys(control.errors)[0];
   return ERROR_MESSAGES[firstKey] ?? 'Ошибка валидации';
 }

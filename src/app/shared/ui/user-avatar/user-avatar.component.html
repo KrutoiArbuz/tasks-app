@@ -1,5 +1,12 @@
-@if (photoURL()) {
-  <img [src]="photoURL()" [alt]="displayName()" />
-} @else {
-  <div [title]="displayName()">{{ initials() }}</div>
-}
+<div
+  class="user-avatar"
+  [tuiAvatar]="(displayName() | tuiInitials) || '@tui.user'"
+  [style.background]="displayName() | tuiAutoColor"
+  [title]="displayName()"
+  [size]="size()"
+  [round]="true"
+>
+  @if (photoURL()) {
+    <img [src]="photoURL()" [alt]="displayName()" />
+  }
+</div>

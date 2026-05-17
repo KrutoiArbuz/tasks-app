@@ -1,0 +1,18 @@
+<div class="confirm">
+  <h3 class="confirm__title">{{ data.title }}</h3>
+  <p class="confirm__message" [innerHTML]="data.message"></p>
+  <footer class="confirm__footer">
+    <button tuiButton type="button" appearance="secondary" size="m" (click)="cancel()">
+      {{ data.cancelText ?? 'Отмена' }}
+    </button>
+    <button
+      tuiButton
+      type="button"
+      [appearance]="(data.danger ?? true) ? 'destructive' : 'primary'"
+      size="m"
+      (click)="confirm()"
+    >
+      {{ data.confirmText ?? 'Удалить' }}
+    </button>
+  </footer>
+</div>

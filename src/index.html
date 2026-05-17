@@ -10,4 +10,12 @@
   <body>
     <app-root></app-root>
   </body>
+  <script>
+    const theme = localStorage?.getItem('theme');
+    const isDark =
+      theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    if (isDark) {
+      document.body.setAttribute('tuiTheme', 'dark');
+    }
+  </script>
 </html>

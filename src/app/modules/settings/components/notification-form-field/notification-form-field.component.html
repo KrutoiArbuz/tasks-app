@@ -4,8 +4,17 @@
     Уведомления о дедлайнах
   </label>
 
+  @if (notification.permissionGranted()) {
+    <p>Браузер разрешил уведомления ✓</p>
+  } @else {
+    <p>Браузер не разрешил уведомления</p>
+    <button type="button" (click)="requestPermission()">Разрешить в браузере</button>
+  }
+
   <label>
     За сколько часов
     <input type="number" formControlName="hoursBeforeDeadline" min="1" />
   </label>
+
+  <button type="button" (click)="checkNow()">Проверить сейчас</button>
 </fieldset>

@@ -1,0 +1,4 @@
+FIREBASE_API_KEY="..."
+FIREBASE_SERVICE_ACCOUNT_EMAIL="firebase-adminsdk-...@tasks-app-39bb2.iam.gserviceaccount.com"
+FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+RESEND_API_KEY="re_..."

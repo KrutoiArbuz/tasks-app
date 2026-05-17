@@ -61,7 +61,8 @@ export async function arrayUnion(
   const token = await getAccessToken(env);
   const path = docPath(env, collection, id);
 
-  const res = await fetch(`https://firestore.googleapis.com/v1/${path}:commit`, {
+  const commitUrl = `https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents:commit`;
+  const res = await fetch(commitUrl, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -102,12 +103,46 @@ export async function getUidByEmail(env: Env, email: string): Promise<string | n
   return data.users?.[0]?.localId ?? null;
 }
 
+export async function queryTaskIdsByList(env: Env, listId: string): Promise<string[]> {
+  const token = await getAccessToken(env);
+  const res = await fetch(`${baseUrl(env)}:runQuery`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      structuredQuery: {
+        select: { fields: [{ fieldPath: '__name__' }] },
+        from: [{ collectionId: 'tasks' }],
+        where: {
+          fieldFilter: {
+            field: { fieldPath: 'listId' },
+            op: 'EQUAL',
+            value: { stringValue: listId },
+          },
+        },
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`queryTaskIdsByList failed: ${res.status} — ${body}`);
+  }
+
+  const raw: unknown = await res.json();
+  const results: FirestoreQueryResult[] = Array.isArray(raw) ? raw : [raw];
+  return results.filter((r) => r.document?.name).map((r) => r.document!.name.split('/').pop()!);
+}
+
+const MAX_NOTIFICATION_WINDOW_HOURS = 168;
+
 export async function queryDeadlineTasks(env: Env): Promise<FsFields[]> {
   const token = await getAccessToken(env);
   const now = new Date().toISOString();
-  const inOneHour = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const upperBound = new Date(
+    Date.now() + MAX_NOTIFICATION_WINDOW_HOURS * 60 * 60 * 1000,
+  ).toISOString();
 
-  const res = await fetch(`${baseUrl(env)}/tasks:runQuery`, {
+  const res = await fetch(`${baseUrl(env)}:runQuery`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -128,7 +163,7 @@ export async function queryDeadlineTasks(env: Env): Promise<FsFields[]> {
                 fieldFilter: {
                   field: { fieldPath: 'deadline' },
                   op: 'LESS_THAN_OR_EQUAL',
-                  value: { timestampValue: inOneHour },
+                  value: { timestampValue: upperBound },
                 },
               },
               {
@@ -146,6 +181,10 @@ export async function queryDeadlineTasks(env: Env): Promise<FsFields[]> {
   });
 
   const raw: unknown = await res.json();
+  if (!res.ok) {
+    const body = JSON.stringify(raw);
+    throw new Error(`queryDeadlineTasks failed: ${res.status} — ${body}`);
+  }
   const results: FirestoreQueryResult[] = Array.isArray(raw) ? raw : [raw];
   return results.flatMap((r) => (r.document ? [r.document.fields] : []));
 }

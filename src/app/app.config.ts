@@ -1,10 +1,18 @@
 import { TUI_DARK_MODE, provideTaiga } from '@taiga-ui/core';
-import { ApplicationConfig, computed, inject, provideZoneChangeDetection } from '@angular/core';
+import {
+  ApplicationConfig,
+  computed,
+  ErrorHandler,
+  inject,
+  provideAppInitializer,
+  provideZoneChangeDetection,
+} from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { getAuth, provideAuth } from '@angular/fire/auth';
 import { getFirestore, provideFirestore } from '@angular/fire/firestore';
-
+import { Router } from '@angular/router';
+import * as Sentry from '@sentry/angular';
 import { routes } from './app.routes';
 import { environment } from '../environments/environment';
 import { UiService } from './core/services/ui/ui.service';
@@ -24,5 +32,18 @@ export const appConfig: ApplicationConfig = {
         return computed(() => ui.actualTheme() === 'dark');
       },
     },
+    {
+      provide: ErrorHandler,
+      useValue: Sentry.createErrorHandler({
+        showDialog: false,
+      }),
+    },
+    {
+      provide: Sentry.TraceService,
+      deps: [Router],
+    },
+    provideAppInitializer(() => {
+      inject(Sentry.TraceService);
+    }),
   ],
 };

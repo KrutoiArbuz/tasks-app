@@ -1,6 +1,7 @@
 import { TuiRoot } from '@taiga-ui/core';
-import { Component } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { AnalyticsService } from './core/services/analytics/analytics.service';
 
 @Component({
   selector: 'app-root',
@@ -8,4 +9,12 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './app.component.html',
   styleUrl: './app.component.less',
 })
-export class AppComponent {}
+export class AppComponent {
+  private readonly analyticsService = inject(AnalyticsService);
+
+  constructor() {
+    effect(() => {
+      this.analyticsService.reportWebVitals();
+    });
+  }
+}

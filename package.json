@@ -33,6 +33,7 @@
     "@ng-web-apis/platform": "^5.2.0",
     "@ng-web-apis/resize-observer": "^5.2.0",
     "@ng-web-apis/screen-orientation": "^5.2.0",
+    "@sentry/angular": "^10.53.1",
     "@taiga-ui/cdk": "^5.6.0",
     "@taiga-ui/core": "^5.6.0",
     "@taiga-ui/design-tokens": "^0.301.0",
@@ -48,6 +49,7 @@
     "libphonenumber-js": "^1.13.2",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
+    "web-vitals": "^5.2.0",
     "zone.js": "~0.15.0"
   },
   "devDependencies": {

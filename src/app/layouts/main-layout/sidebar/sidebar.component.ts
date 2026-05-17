@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TuiButton, TuiIcon } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
@@ -6,6 +14,8 @@ import { ListsService } from '../../../modules/lists/services/lists/lists.servic
 import { TasksService } from '../../../modules/tasks/services/tasks/tasks.service';
 import { AuthService } from '../../../modules/auth/services/auth/auth.service';
 import { UiService } from '../../../core/services/ui/ui.service';
+import { DialogService } from '../../../core/services/dialog/dialog.service';
+import { ToastService } from '../../../core/services/toast/toast.service';
 import { List } from '../../../modules/lists/models/list.model';
 
 @Component({
@@ -19,8 +29,11 @@ export class SidebarComponent {
   private readonly listsService = inject(ListsService);
   private readonly tasksService = inject(TasksService);
   private readonly auth = inject(AuthService);
-  protected readonly ui = inject(UiService);
+  private readonly dialogs = inject(DialogService);
+  private readonly toasts = inject(ToastService);
+  private readonly ui = inject(UiService);
 
+  private readonly destroyRef = inject(DestroyRef);
   private readonly isCreating = signal(false);
 
   protected readonly myLists = computed<List[]>(() => {
@@ -36,14 +49,22 @@ export class SidebarComponent {
     return map;
   });
 
-  protected async createList(): Promise<void> {
+  protected createList(): void {
     if (this.isCreating()) return;
-    this.isCreating.set(true);
-    try {
-      await this.listsService.createList({ title: 'Новый список', color: '#FF6633' });
-    } finally {
-      this.isCreating.set(false);
-    }
+    this.dialogs
+      .createList()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(async (result) => {
+        this.isCreating.set(true);
+        try {
+          await this.listsService.createList(result);
+          this.toasts.success('Список создан');
+        } catch {
+          this.toasts.error('Не удалось создать список');
+        } finally {
+          this.isCreating.set(false);
+        }
+      });
   }
 
   protected closeOnMobile(): void {

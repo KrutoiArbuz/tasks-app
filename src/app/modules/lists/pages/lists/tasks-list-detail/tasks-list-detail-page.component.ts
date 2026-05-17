@@ -1,9 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { toSignal, toObservable, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Timestamp } from '@angular/fire/firestore';
-import { filter, skipWhile, switchMap } from 'rxjs';
+import { filter, skipWhile } from 'rxjs';
 import {
   TuiButton,
   TuiDataList,
@@ -23,6 +32,8 @@ import { Task, TaskCreateInput, TaskFormValue } from '../../../../tasks/models/t
 import { TaskEditorComponent } from '../../../../tasks/components/task-editor/task-editor.component';
 import { TaskCardComponent } from '../../../../../shared/ui/task-card/task-card.component';
 import { UserAvatarComponent } from '../../../../../shared/ui/user-avatar/user-avatar.component';
+import { DialogService } from '../../../../../core/services/dialog/dialog.service';
+import { ToastService } from '../../../../../core/services/toast/toast.service';
 
 @Component({
   selector: 'app-tasks-list-detail-page',
@@ -51,6 +62,8 @@ export class TasksListDetailPageComponent {
   private readonly listsService = inject(ListsService);
   private readonly usersService = inject(UsersService);
   private readonly auth = inject(AuthService);
+  private readonly dialogs = inject(DialogService);
+  private readonly toasts = inject(ToastService);
 
   readonly listId = input.required<string>();
 
@@ -68,20 +81,10 @@ export class TasksListDetailPageComponent {
     return [l.ownerId, ...l.sharedWith].filter((id, idx, arr) => arr.indexOf(id) === idx);
   });
 
-  private readonly usersMap = toSignal(
-    toObservable(this.memberUids).pipe(
-      switchMap(async (uids) => {
-        const fetched = await Promise.all(
-          uids.map(async (id) => [id, await this.usersService.getUser(id)] as const),
-        );
-        return new Map(fetched.filter(([, user]) => !!user));
-      }),
-    ),
-    { initialValue: new Map<string, User>() },
-  );
+  private readonly usersCache = signal<Map<string, User>>(new Map());
 
   protected readonly members = computed(() => {
-    const cache = this.usersMap();
+    const cache = this.usersCache();
     return this.memberUids().map((id) => {
       const user = cache.get(id);
       const name = user?.displayName?.trim() || user?.email || '…';
@@ -115,8 +118,9 @@ export class TasksListDetailPageComponent {
 
   protected readonly showEditor = signal(false);
   protected readonly menuOpen = signal(false);
-  protected readonly taskError = signal<string | null>(null);
   private readonly isSubmitting = signal(false);
+
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     toObservable(this.listsService.lists)
@@ -127,13 +131,35 @@ export class TasksListDetailPageComponent {
         takeUntilDestroyed(),
       )
       .subscribe(() => this.router.navigate(['/lists']));
+
+    effect(() => {
+      const uids = this.memberUids();
+      const cache = this.usersCache();
+      const missing = uids.filter((id) => !cache.has(id));
+      if (missing.length === 0) return;
+      void this.loadUsers(missing);
+    });
+  }
+
+  private async loadUsers(uids: string[]): Promise<void> {
+    const fetched = await Promise.all(
+      uids.map(
+        async (id): Promise<[string, User | null]> => [id, await this.usersService.getUser(id)],
+      ),
+    );
+    this.usersCache.update((prev) => {
+      const next = new Map(prev);
+      for (const [id, user] of fetched) {
+        if (user) next.set(id, user);
+      }
+      return next;
+    });
   }
 
   protected async createTask(data: TaskFormValue): Promise<void> {
     const listId = this.listId();
     if (!listId || this.isSubmitting()) return;
     this.isSubmitting.set(true);
-    this.taskError.set(null);
     try {
       const input: TaskCreateInput = {
         listId,
@@ -143,8 +169,9 @@ export class TasksListDetailPageComponent {
       };
       await this.tasksService.createTask(input);
       this.showEditor.set(false);
+      this.toasts.success('Задача создана');
     } catch {
-      this.taskError.set('Не удалось создать задачу. Попробуйте ещё раз.');
+      this.toasts.error('Не удалось создать задачу');
     } finally {
       this.isSubmitting.set(false);
     }
@@ -153,21 +180,39 @@ export class TasksListDetailPageComponent {
   protected async toggleComplete(task: Task): Promise<void> {
     try {
       await this.tasksService.updateTask(task.id, { completed: !task.completed });
-    } catch (err) {
-      console.error('[TasksListDetail] toggleComplete error:', err);
+    } catch {
+      this.toasts.error('Не удалось обновить задачу');
     }
   }
 
-  protected async deleteTask(taskId: string): Promise<void> {
-    try {
-      await this.tasksService.deleteTask(taskId);
-    } catch (err) {
-      console.error('[TasksListDetail] deleteTask error:', err);
-    }
+  protected deleteTask(taskId: string): void {
+    const task = this.allTasks().find((t) => t.id === taskId);
+    if (!task) return;
+    this.dialogs
+      .confirm({
+        title: 'Удалить задачу?',
+        message: `Задача <b>«${task.title}»</b> будет удалена без возможности восстановления. Все комментарии и вложения тоже пропадут.`,
+        confirmText: 'Удалить',
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(async (confirmed) => {
+        if (!confirmed) return;
+        try {
+          await this.tasksService.deleteTask(taskId);
+          this.toasts.success('Задача удалена');
+        } catch {
+          this.toasts.error('Не удалось удалить задачу');
+        }
+      });
   }
 
   protected shareTask(taskId: string): void {
-    console.log('[TasksListDetail] share task', taskId);
+    const task = this.allTasks().find((t) => t.id === taskId);
+    if (!task) return;
+    this.dialogs
+      .shareTask(taskId, task.title)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
   }
 
   protected openTask(taskId: string): void {
@@ -176,12 +221,30 @@ export class TasksListDetailPageComponent {
 
   protected onShareList(): void {
     this.menuOpen.set(false);
+    const l = this.list();
+    if (!l) return;
+    this.dialogs.shareList(l.id, l.title).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
-  protected async onDeleteList(): Promise<void> {
+  protected onDeleteList(): void {
     this.menuOpen.set(false);
-    const id = this.listId();
-    if (!id) return;
-    await this.listsService.deleteList(id);
+    const l = this.list();
+    if (!l) return;
+    this.dialogs
+      .confirm({
+        title: 'Удалить список?',
+        message: `Список <b>«${l.title}»</b> и все его задачи будут удалены без возможности восстановления.`,
+        confirmText: 'Удалить',
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(async (confirmed) => {
+        if (!confirmed) return;
+        try {
+          await this.listsService.deleteList(l.id);
+          this.toasts.success('Список удалён');
+        } catch {
+          this.toasts.error('Не удалось удалить список');
+        }
+      });
   }
 }

@@ -1,7 +1,34 @@
-<app-theme-form-field [control]="themeControl" />
+<div class="notifications">
+  <h2 class="notifications__title">Уведомления</h2>
 
-<app-notification-form-field [group]="notificationGroup" />
+  <label tuiLabel class="notifications__row">
+    <input tuiSwitch type="checkbox" [formControl]="deadlineControl" />
+    <span class="notifications__row-text">Браузерные уведомления о дедлайнах</span>
+  </label>
 
-@if (saved()) {
-  <p>Сохранено</p>
-}
+  @if (deadlineControl.value && !permissionGranted()) {
+    <button
+      tuiButton
+      type="button"
+      appearance="secondary"
+      size="s"
+      iconStart="@tui.bell"
+      class="notifications__permission"
+      (click)="requestPermission()"
+    >
+      Разрешить уведомления в браузере
+    </button>
+  }
+
+  <div class="notifications__chips-group">
+    <span class="notifications__chips-label">Напоминать за</span>
+    <tui-segmented size="l">
+      @for (h of hourOptions; track h) {
+        <label>
+          <input type="radio" [formControl]="hoursControl" [value]="h" />
+          {{ formatHours(h) }}
+        </label>
+      }
+    </tui-segmented>
+  </div>
+</div>

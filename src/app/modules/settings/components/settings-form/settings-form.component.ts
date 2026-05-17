@@ -1,73 +1,55 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup } from '@angular/forms';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
-import { UiService, Theme } from '../../../../core/services/ui/ui.service';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { TuiButton, TuiLabel } from '@taiga-ui/core';
+import { TuiSegmented, TuiSwitch } from '@taiga-ui/kit';
 import { NotificationService } from '../../services/notification/notification.service';
-import { NotificationFormFieldComponent } from '../notification-form-field/notification-form-field.component';
-import { ThemeFormFieldComponent } from '../theme-form-field/theme-form-field.component';
+
+const HOUR_OPTIONS: readonly number[] = [1, 6, 24, 72];
 
 @Component({
   selector: 'app-settings-form',
-  imports: [NotificationFormFieldComponent, ThemeFormFieldComponent],
+  imports: [ReactiveFormsModule, TuiButton, TuiLabel, TuiSegmented, TuiSwitch],
   templateUrl: './settings-form.component.html',
   styleUrl: './settings-form.component.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsFormComponent {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly ui = inject(UiService);
   private readonly notification = inject(NotificationService);
 
-  protected readonly saved = signal(false);
+  protected readonly hourOptions = HOUR_OPTIONS;
+  protected readonly permissionGranted = this.notification.permissionGranted;
 
-  protected readonly themeControl = new FormControl<Theme>(this.ui.userTheme(), {
-    nonNullable: true,
-  });
+  protected readonly deadlineControl = new FormControl<boolean>(
+    this.notification.deadlineNotifications(),
+    { nonNullable: true },
+  );
 
-  protected readonly notificationGroup = new FormGroup({
-    deadlineNotifications: new FormControl<boolean>(this.notification.deadlineNotifications(), {
-      nonNullable: true,
-    }),
-    hoursBeforeDeadline: new FormControl<number>(this.notification.hoursBeforeDeadline(), {
-      nonNullable: true,
-    }),
-  });
+  protected readonly hoursControl = new FormControl<number>(
+    this.notification.hoursBeforeDeadline(),
+    { nonNullable: true },
+  );
 
   constructor() {
-    this.themeControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((theme) => {
-      this.ui.userTheme.set(theme);
-      this.flashSaved();
-    });
+    this.deadlineControl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => this.notification.deadlineNotifications.set(value));
 
-    toObservable(this.ui.userTheme)
-      .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe((theme) => {
-        this.themeControl.setValue(theme, { emitEvent: false });
-      });
-
-    this.notificationGroup.valueChanges
-      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ deadlineNotifications, hoursBeforeDeadline }) => {
-        if (deadlineNotifications !== undefined) {
-          this.notification.deadlineNotifications.set(deadlineNotifications);
-        }
-        if (hoursBeforeDeadline !== undefined) {
-          this.notification.hoursBeforeDeadline.set(hoursBeforeDeadline);
-        }
-        this.flashSaved();
-      });
-
-    this.destroyRef.onDestroy(() => {
-      if (this.savedTimer) clearTimeout(this.savedTimer);
-    });
+    this.hoursControl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => this.notification.hoursBeforeDeadline.set(value));
   }
 
-  private savedTimer: ReturnType<typeof setTimeout> | null = null;
+  protected formatHours(hours: number): string {
+    if (hours >= 24 && hours % 24 === 0) {
+      const days = hours / 24;
+      return `${days} д.`;
+    }
+    return `${hours} ч.`;
+  }
 
-  private flashSaved(): void {
-    if (this.savedTimer) clearTimeout(this.savedTimer);
-    this.saved.set(true);
-    this.savedTimer = setTimeout(() => this.saved.set(false), 2000);
+  protected async requestPermission(): Promise<void> {
+    await this.notification.requestPermission();
   }
 }

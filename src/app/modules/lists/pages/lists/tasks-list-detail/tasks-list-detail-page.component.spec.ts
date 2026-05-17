@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TasksListDetailPageComponent } from './tasks-list-detail-page.component';
-import { ActivatedRoute } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { Auth } from '@angular/fire/auth';
-import { of } from 'rxjs';
+import { Firestore } from '@angular/fire/firestore';
 
 describe('TasksListDetailPageComponent', () => {
   let component: TasksListDetailPageComponent;
@@ -13,11 +13,9 @@ describe('TasksListDetailPageComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TasksListDetailPageComponent],
       providers: [
-        {
-          provide: ActivatedRoute,
-          useValue: { paramMap: of(new Map([['listId', '123']])), data: of({ mode: 'login' }) },
-        },
+        provideRouter([]),
         { provide: Auth, useValue: {} },
+        { provide: Firestore, useValue: {} as unknown as Firestore },
       ],
     }).compileComponents();
 

@@ -2,7 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Auth } from '@angular/fire/auth';
 
 import { MainLayoutComponent } from './main-layout.component';
-import { ActivatedRoute } from '@angular/router';
+import { provideRouter } from '@angular/router';
+import { Firestore } from '@angular/fire/firestore';
 
 describe('MainLayoutComponent', () => {
   let component: MainLayoutComponent;
@@ -12,8 +13,9 @@ describe('MainLayoutComponent', () => {
     await TestBed.configureTestingModule({
       imports: [MainLayoutComponent],
       providers: [
+        provideRouter([]),
         { provide: Auth, useValue: {} },
-        { provide: ActivatedRoute, useValue: {} },
+        { provide: Firestore, useValue: {} as unknown as Firestore },
       ],
     }).compileComponents();
 
